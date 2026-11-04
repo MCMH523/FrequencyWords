@@ -1,0 +1,1959 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동물 영역 모의고사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e7e3da; --paper:#fffdf8; --ink:#1c1c1c; --ink-2:#3b3b3b; --muted:#6a665e;
+  --line:#c9c3b6; --line-2:#e3ded3; --accent:#1f3a5f; --accent-soft:#e6ecf4;
+  --sel:#1f3a5f; --sel-ink:#fff; --hi:#fff1bf; --chip:#f4f0e7; --chip-line:#cfc8b9;
+  --ok:#1c7a4a; --ok-soft:#e3f3ea; --bad:#c0392b; --bad-soft:#fbe7e4; --pen:#d2321e;
+  --fig:#3a3a3a; --fig-fill:#ece7dc; --shadow:0 1px 2px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06);
+  --serif:'Noto Serif KR','Nanum Myeongjo','Batang','AppleMyungjo',serif;
+  --sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121417; --paper:#1d2024; --ink:#ebe8e2; --ink-2:#cfcbc3; --muted:#a39e94;
+    --line:#3c4148; --line-2:#2c3036; --accent:#9bbbe6; --accent-soft:#233244;
+    --sel:#9bbbe6; --sel-ink:#10161e; --hi:#3e3720; --chip:#272b30; --chip-line:#454b53;
+    --ok:#5ccb8f; --ok-soft:#1b3328; --bad:#ff7d6c; --bad-soft:#3b2220; --pen:#ff6a55;
+    --fig:#d9d5cd; --fig-fill:#2b2f35; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#121417; --paper:#1d2024; --ink:#ebe8e2; --ink-2:#cfcbc3; --muted:#a39e94;
+    --line:#3c4148; --line-2:#2c3036; --accent:#9bbbe6; --accent-soft:#233244;
+    --sel:#9bbbe6; --sel-ink:#10161e; --hi:#3e3720; --chip:#272b30; --chip-line:#454b53;
+    --ok:#5ccb8f; --ok-soft:#1b3328; --bad:#ff7d6c; --bad-soft:#3b2220; --pen:#ff6a55;
+    --fig:#d9d5cd; --fig-fill:#2b2f35; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- toolbar ---------- */
+.bar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar-title{font-weight:900;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.bar-title small{font-weight:500;color:var(--muted);margin-left:6px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);display:flex;align-items:center;gap:8px}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--paper);padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--sel-ink);border-color:var(--accent)}
+.btn.small{padding:2px 8px;font-size:13px;border-radius:6px}
+.progress{font-size:13px;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.bar-in{gap:6px;padding:6px 10px}.bar-title small{display:none}.progress{display:none}.btn{padding:5px 9px;font-size:13px}.timer{padding:3px 6px;gap:5px}}
+@media (max-width:400px){.bar-title{display:none}.bar-in{justify-content:space-between}}
+
+/* ---------- paper ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+.paper{background:var(--paper);box-shadow:var(--shadow);border-radius:4px;padding:34px 40px 40px;margin-bottom:28px}
+.cover{text-align:center;border-bottom:3px double var(--ink);padding-bottom:18px;margin-bottom:22px}
+.cover .yr{font-family:var(--serif);font-size:15px;letter-spacing:.08em;color:var(--ink-2)}
+.cover h1{font-family:var(--serif);font-weight:900;font-size:clamp(28px,5vw,46px);letter-spacing:.18em;margin:6px 0 2px}
+.cover .sess{display:inline-flex;gap:14px;align-items:center;font-family:var(--serif);font-size:15px}
+.cover .sess b{border:1.5px solid var(--ink);border-radius:50%;width:2em;height:2em;display:inline-grid;place-items:center}
+.stamp{position:absolute;right:0;top:0;border:2px solid var(--ink);padding:4px 10px;font-family:var(--serif);font-weight:900;font-size:18px;letter-spacing:.1em}
+.cover-in{position:relative}
+.idrow{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.idrow label{display:flex;align-items:center;border:1.5px solid var(--ink);font-family:var(--serif);font-size:14px}
+.idrow label span{padding:4px 10px;border-right:1.5px solid var(--ink);background:var(--chip)}
+.idrow input{border:0;background:transparent;padding:4px 10px;width:150px;font:inherit;color:var(--ink)}
+.notice{font-size:14px;color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:0 0 6px;background:color-mix(in srgb,var(--chip) 60%,transparent)}
+.notice ul{margin:0;padding-left:18px}
+.part-h{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin:6px 0 22px}
+.part-h h2{font-family:var(--serif);font-size:22px;margin:0}
+.part-h p{margin:0;color:var(--muted);font-size:14px}
+
+.cols{columns:2;column-gap:52px;column-rule:1px solid var(--line)}
+.pg{border-top:1px solid var(--line);padding-top:10px;margin-bottom:18px}
+.pg:first-child{border-top:0;padding-top:0}
+.pg-h{display:flex;justify-content:space-between;font:600 12px var(--sans);color:var(--muted);letter-spacing:.08em;margin-bottom:16px}
+.pg-f{text-align:center;font:600 12px var(--sans);color:var(--muted);margin-top:-8px}
+.pg .q:last-child{margin-bottom:22px}
+@media (max-width:1000px){.cols{columns:1}.paper{padding:24px 18px 30px}}
+@media (max-width:520px){.wrap{padding:12px 8px 80px}.paper{padding:20px 14px 26px}}
+
+/* ---------- MC question ---------- */
+.q{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 34px;font-family:var(--serif);font-size:16px;line-height:1.75;position:relative;scroll-margin-top:72px}
+.q-stem{display:flex;gap:6px}
+.q-num{font-weight:900;min-width:1.8em}
+.q-text{flex:1}
+.pts{font-family:var(--sans);font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.passage{border:1px solid var(--ink-2);padding:12px 16px;margin:10px 0 10px 1.8em;font-size:15.5px;line-height:1.85;text-align:justify;word-break:keep-all}
+.passage u{text-underline-offset:3px}
+.box{border:1px solid var(--ink-2);padding:16px 16px 10px;margin:18px 0 10px 1.8em;position:relative}
+.box-t{position:absolute;top:-.85em;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 10px;font-size:14.5px;letter-spacing:.35em;white-space:nowrap}
+.box-i{padding-left:1.6em;text-indent:-1.6em;margin:0 0 6px;word-break:keep-all}
+.box.inline{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:center}
+.box.inline .box-i{padding:0;text-indent:0}
+.figure{margin:10px 0 6px 1.8em;display:flex;justify-content:center}
+.figure svg{width:100%;max-width:420px;height:auto}
+.choices{margin:10px 0 0 1.8em;display:grid;gap:2px 10px}
+.choices.list{grid-template-columns:1fr}
+.choices.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+.choices.row .ch{white-space:nowrap}
+.choices.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){.choices.row{justify-content:flex-start;gap:2px 14px}.choices.grid3,.choices.grid2{grid-template-columns:1fr}}
+.ch{display:flex;gap:6px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:3px 6px;cursor:pointer;font-family:var(--serif);font-size:15.5px;line-height:1.65;word-break:keep-all}
+.ch:hover{background:var(--line-2)}
+.cn{flex:none;display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;font-family:var(--sans);font-size:.95em;margin-top:.1em}
+.ch[aria-pressed="true"]{background:var(--hi);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.ch[aria-pressed="true"] .cn{background:var(--sel);color:var(--sel-ink)}
+.ch.is-ans .cn{box-shadow:0 0 0 2px var(--ok)}
+.graded .ch{cursor:default}
+.graded .ch:hover{background:none}
+.graded .ch[aria-pressed="true"]:hover{background:var(--hi)}
+
+/* grading marks */
+.mark{position:absolute;left:-14px;top:-12px;width:46px;height:46px;pointer-events:none;color:var(--pen);font-family:var(--sans)}
+.mark svg{width:100%;height:100%}
+.fb{margin:12px 0 0 1.8em;border-left:3px solid var(--line);padding:2px 0 2px 12px;font-family:var(--sans);font-size:14px;line-height:1.75;color:var(--ink-2)}
+.fb summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
+.fb summary::-webkit-details-marker{display:none}
+.fb summary::after{content:' 해설 펼치기 ▾';font-weight:500;color:var(--muted);font-size:13px}
+.fb[open] summary::after{content:' 해설 접기 ▴'}
+.fb.ok{border-left-color:var(--ok)}
+.fb.bad{border-left-color:var(--bad)}
+.fb .res-ok{color:var(--ok)}
+.fb .res-bad{color:var(--bad)}
+.fb .exp{margin-top:6px;word-break:keep-all}
+.exp-list{margin:6px 0 0;padding-left:18px}
+.exp-list li{margin-bottom:3px}
+
+/* ---------- interactive ---------- */
+.ix{border:1px solid var(--line);border-radius:10px;padding:22px 24px 22px;margin:0 0 26px;position:relative;scroll-margin-top:72px;background:var(--paper)}
+.ix-h{display:flex;gap:8px;font-family:var(--serif);font-size:16.5px;line-height:1.7}
+.ix-h .q-num{font-weight:900}
+.kind{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 7px;margin-right:6px;vertical-align:2px;letter-spacing:.02em}
+.howto{font-size:13px;color:var(--muted);margin:6px 0 16px 1.8em}
+.ix-body{margin-left:1.8em}
+@media (max-width:640px){.ix{padding:18px 12px}.ix-body,.howto{margin-left:0}}
+.ix .fb{margin-left:1.8em}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--chip-line);background:var(--chip);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:1.3;touch-action:manipulation}
+.chip:hover{border-color:var(--accent)}
+.chip.sel{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.chip.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft)}
+.chip .fix{font-size:11.5px;color:var(--ok);font-weight:700}
+.chip[draggable="true"]{cursor:grab}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:46px;padding:10px;border:1px dashed var(--chip-line);border-radius:10px;margin-bottom:14px}
+.pool:empty::before{content:'모든 카드를 배치했습니다';color:var(--muted);font-size:13px;align-self:center}
+.pool.drop-hi,.bin.drop-hi,.slot.drop-hi{outline:2px solid var(--accent);outline-offset:2px}
+.graded .chip{cursor:default}
+
+/* match */
+.w-match{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(44px,16vw,160px) minmax(0,1fr);row-gap:10px;max-width:640px}
+.m-col{display:flex;flex-direction:column;gap:10px}
+.m-left{grid-column:1}.m-right{grid-column:3}
+.m-item{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--chip-line);background:var(--chip);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:15px;text-align:left;word-break:keep-all}
+@media (max-width:480px){.m-item{padding:7px 7px;font-size:14px;gap:5px}}
+.m-right .m-item{flex-direction:row-reverse}
+.m-item .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink-2);background:var(--paper);flex:none}
+.m-item.sel{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.m-item.linked .dot{background:var(--accent);border-color:var(--accent)}
+.match-lines{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.match-lines line{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round}
+.match-lines line.ok{stroke:var(--ok)}
+.match-lines line.bad{stroke:var(--bad);stroke-dasharray:6 5}
+.match-lines line.miss{stroke:var(--ok);stroke-dasharray:2 6;opacity:.9}
+
+/* bins */
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.bins{grid-template-columns:1fr}}
+.bin{border:1.5px solid var(--line);border-radius:10px;padding:10px;min-height:150px;cursor:pointer;background:color-mix(in srgb,var(--chip) 40%,transparent)}
+.bin-h{font-weight:800;font-size:15px;margin-bottom:2px}
+.bin-h small{font-weight:500;color:var(--muted);margin-left:6px}
+.bin-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* order */
+.olist{list-style:none;margin:0;padding:0;max-width:420px;counter-reset:o}
+.olist li{display:flex;align-items:center;gap:8px;border:1px solid var(--chip-line);background:var(--chip);border-radius:8px;padding:6px 8px;margin-bottom:6px;counter-increment:o;user-select:none;-webkit-user-select:none}
+.olist li::before{content:counter(o);width:1.7em;height:1.7em;border-radius:50%;display:inline-grid;place-items:center;background:var(--paper);border:1px solid var(--line);font-size:13px;font-weight:700}
+.olist li .lbl{flex:1;font-size:15px}
+.olist li.dragging{opacity:.4}
+.olist li.ok{border-color:var(--ok);background:var(--ok-soft)}
+.olist li.bad{border-color:var(--bad);background:var(--bad-soft)}
+.olist .mv{border:1px solid var(--line);background:var(--paper);border-radius:6px;width:30px;height:28px;cursor:pointer;line-height:1}
+.order-axis{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+
+/* lock */
+.lock{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;margin-top:44px}
+.safe{position:relative;padding:58px 18px 18px;border-radius:14px;background:linear-gradient(160deg,#4b5563,#1f2937);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.25);color:#f8fafc}
+.shackle{position:absolute;left:50%;top:-34px;width:120px;height:80px;margin-left:-60px;border:12px solid #9ca3af;border-bottom:0;border-radius:60px 60px 0 0;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.safe.open .shackle{transform:translateY(-22px) rotate(-14deg)}
+.dials{display:flex;gap:8px}
+.dial{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dial button{width:44px;height:28px;border-radius:6px;border:0;background:#374151;color:#e5e7eb;cursor:pointer}
+.dial button:hover{background:#4b5563}
+.dial .win{width:44px;height:64px;border-radius:6px;background:#f8fafc;color:#111827;display:grid;place-items:center;font:900 34px/1 var(--sans);font-variant-numeric:tabular-nums;box-shadow:inset 0 3px 6px rgba(0,0,0,.35)}
+.dial .idx{font-size:12px;color:#cbd5e1}
+.safe.ok .win{background:#dcfce7}
+.safe.bad .win{background:#fee2e2}
+.clues{flex:1;min-width:240px;margin:0;padding:0;list-style:none}
+.clues li{display:flex;gap:8px;margin-bottom:8px;font-family:var(--serif);font-size:15px}
+.clues li b{font-family:var(--sans);flex:none;width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:var(--sel-ink);font-size:13px;margin-top:2px}
+
+/* pattern */
+.swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:420px){.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sw{display:flex;flex-direction:column;gap:6px;align-items:center}
+.sw .img{width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--line);position:relative;transition:transform .15s}
+.sw .img svg{display:block;width:100%;height:100%}
+.sw .img:hover{transform:scale(1.03)}
+.sw .tag{font-family:var(--serif);font-weight:700}
+.sw select{width:100%;padding:5px 6px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px}
+.sw.ok select{border-color:var(--ok);background:var(--ok-soft)}
+.sw.bad select{border-color:var(--bad);background:var(--bad-soft)}
+.sw .fixl{font-size:12.5px;color:var(--ok);font-weight:700;min-height:1.2em}
+
+/* cycle / tree / venn shared slot */
+.slot{position:absolute;transform:translate(-50%,-50%);min-width:104px;height:40px;border:1.5px dashed var(--accent);border-radius:999px;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.slot .ph{color:var(--muted);font-family:var(--serif);font-weight:700}
+.slot.filled{border-style:solid;background:var(--accent-soft)}
+.slot.fixed{border-style:solid;border-color:var(--ink-2);background:var(--chip);cursor:default}
+.slot.ok{border-color:var(--ok);background:var(--ok-soft)}
+.slot.bad{border-color:var(--bad);background:var(--bad-soft)}
+.slot .fix{font-size:11.5px;color:var(--ok);font-weight:700}
+.cyc{position:relative;width:100%;max-width:520px;aspect-ratio:1/0.86;margin:0 auto 8px}
+.cyc svg,.tree svg,.venn svg{position:absolute;inset:0;width:100%;height:100%}
+.cyc svg path,.tree svg path{fill:none;stroke:var(--ink-2);stroke-width:2}
+.cyc svg .ah{fill:var(--ink-2);stroke:none}
+.tree{position:relative;width:100%;max-width:620px;aspect-ratio:560/330;margin:0 auto 8px}
+.tree .slot{transform:translate(0,-50%);justify-content:flex-start;min-width:0;width:22%}
+.venn{position:relative;width:100%;max-width:640px;aspect-ratio:600/470;margin:0 auto 8px}
+.venn svg .u{fill:color-mix(in srgb,var(--chip) 50%,transparent);stroke:var(--ink-2);stroke-width:1.5}
+.venn svg circle{stroke:var(--ink-2);stroke-width:2;vector-effect:non-scaling-stroke}
+.venn svg .u{vector-effect:non-scaling-stroke}
+@media (max-width:640px){.venn{aspect-ratio:600/640}.tree{aspect-ratio:560/470}.tree .slot{height:34px;font-size:13px;padding:0 6px;width:23%;overflow:hidden}.tree .slot .fix{display:none}.vz .chip{font-size:12px;padding:2px 7px}}
+.venn svg .ca{fill:color-mix(in srgb,#3b82f6 12%,transparent)}
+.venn svg .cb{fill:color-mix(in srgb,#ef4444 12%,transparent)}
+.venn svg text{fill:var(--ink);font-family:var(--sans);font-weight:800;font-size:17px}
+.venn svg .zh{fill:transparent;cursor:pointer}
+.vz{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none}
+.vz.o{flex-direction:row;flex-wrap:wrap}
+.vz .chip{pointer-events:auto;font-size:13px;padding:3px 9px;white-space:nowrap}
+.vz-lbl{position:absolute;font-size:12px;color:var(--muted);pointer-events:none}
+
+/* crossword */
+.cw{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.cw-grid{display:grid;grid-template-columns:repeat(9,minmax(0,38px));grid-auto-rows:38px;gap:0;border:2px solid var(--ink);width:max-content;background:var(--ink)}
+@media (max-width:420px){.cw-grid{grid-template-columns:repeat(9,minmax(0,32px));grid-auto-rows:32px}}
+.cw-cell{background:var(--ink);position:relative}
+.cw-cell.on{background:var(--paper);outline:1px solid var(--ink-2);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:18px}
+.cw-cell .no{position:absolute;left:2px;top:0;font:700 10px/1.2 var(--sans);color:var(--muted)}
+.cw-cell.conf{background:var(--bad-soft);color:var(--bad)}
+.cw-cell.hl{background:var(--hi)}
+.cw-cell.okc{color:var(--ok)}
+.cw-clues{flex:1;min-width:280px}
+.cw-clues h4{margin:0 0 6px;font-size:14px;letter-spacing:.2em}
+.cw-clue{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-bottom:12px;font-family:var(--serif);font-size:14.5px;line-height:1.65}
+.cw-clue .cn2{font-family:var(--sans);font-weight:800;color:var(--accent);width:1.3em;text-align:right}
+.cw-clue input,.chain input{grid-column:2;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:600 15px var(--sans);background:var(--paper);color:var(--ink);width:min(220px,100%)}
+.cw-clue input.ok,.chain input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.cw-clue input.bad,.chain input.bad{border-color:var(--bad);background:var(--bad-soft)}
+.cw-clue .len{font-size:12px;color:var(--muted);font-family:var(--sans)}
+.fixline{grid-column:2;font:700 12.5px var(--sans);color:var(--ok)}
+
+/* chain */
+.chain{list-style:none;margin:0;padding:0;counter-reset:c}
+.chain li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px dashed var(--line);counter-increment:c}
+.chain li::before{content:counter(c);grid-row:span 3;width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--sel-ink);font-weight:800;font-size:14px}
+.chain .clue{font-family:var(--serif);font-size:15px;line-height:1.7}
+.chain .need{font-size:12.5px;color:var(--muted)}
+.chain .need b{color:var(--accent);font-size:14px}
+
+/* ---------- OMR drawer ---------- */
+.omr{position:fixed;top:0;right:0;bottom:0;width:min(360px,100vw);background:var(--paper);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.12);z-index:50;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
+.omr.open{transform:none}
+.omr-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800}
+.omr-b{overflow:auto;padding:10px 14px 30px}
+.omr-row{display:flex;align-items:center;gap:4px;padding:2px 0;border-bottom:1px solid var(--line-2)}
+.omr-row:nth-child(5n){border-bottom-color:var(--line)}
+.omr-n{width:2.2em;font:700 13px var(--sans);text-align:right;padding-right:6px;cursor:pointer;color:var(--ink-2)}
+.bub{width:26px;height:20px;border:1.5px solid #d26a6a;border-radius:10px;font-size:11px;display:grid;place-items:center;color:#c85a5a;cursor:pointer;background:transparent;padding:0}
+.bub.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.omr-row.ok .omr-n{color:var(--ok)}
+.omr-row.bad .omr-n{color:var(--bad)}
+.omr-row .res{margin-left:auto;font-weight:800;font-size:13px}
+.omr-row.ok .res{color:var(--ok)}.omr-row.bad .res{color:var(--bad)}
+.ixst{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.ixst.part{color:#b7791f;border-color:#d69e2e}
+.ixst.done{color:var(--ok);border-color:var(--ok)}
+.omr-sec{font-size:12px;color:var(--muted);margin:14px 0 4px;letter-spacing:.1em}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:45;display:none}
+.scrim.on{display:block}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
+.modal.on{display:flex}
+.modal-c{background:var(--paper);color:var(--ink);border-radius:12px;max-width:520px;width:100%;padding:22px 24px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
+.modal-c h3{margin:0 0 10px;font-family:var(--serif)}
+.modal-c .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.score-big{font:900 56px/1 var(--serif);color:var(--pen);margin:8px 0}
+.score-big small{font-size:20px;color:var(--ink-2)}
+.score-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.score-tbl td,.score-tbl th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.wrong-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wrong-list a{font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--bad);color:var(--bad);text-decoration:none}
+
+.result-banner{display:none;align-items:center;gap:14px;flex-wrap:wrap;border:2px solid var(--pen);border-radius:10px;padding:10px 16px;margin-bottom:18px;background:var(--paper)}
+.result-banner.on{display:flex}
+.result-banner b{font:900 28px var(--serif);color:var(--pen)}
+
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:10px}
+
+@media print{
+  .bar,.omr,.scrim,.modal,.howto{display:none!important}
+  body{background:#fff}
+  .paper{box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <div class="bar-title">동물 영역<small>수능형 모의고사</small></div>
+  <div class="timer" id="timer" title="시험 시간 100분"><span id="timerText">100:00</span><button class="btn small" id="timerBtn" type="button">시작</button></div>
+  <span class="progress" id="progress">응답 0 / 50</span>
+  <button class="btn" id="omrBtn" type="button">답안지</button>
+  <button class="btn" id="themeBtn" type="button" title="화면 테마 전환" aria-label="화면 테마 전환"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" style="display:block"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+  <button class="btn primary" id="gradeBtn" type="button">채점하기</button>
+</div></div>
+
+<div class="wrap">
+  <div class="result-banner" id="banner"></div>
+
+  <section class="paper">
+    <div class="cover"><div class="cover-in">
+      <div class="yr">수능형 모의고사 문제지</div>
+      <h1>동물 영역</h1>
+      <div class="sess"><span>제 1 교시</span><b>홀</b><span>50문항 · 100점 · 100분</span></div>
+      <div class="idrow">
+        <label><span>성명</span><input id="nameIn" autocomplete="off"></label>
+        <label><span>수험 번호</span><input id="idIn" inputmode="numeric" autocomplete="off"></label>
+      </div>
+    </div></div>
+    <div class="notice"><ul>
+      <li>문항에 따라 배점이 다릅니다. 표시가 없는 문항은 2점이며, [1점]·[3점] 문항은 따로 표시했습니다. 41~50번 인터랙티브 문항은 모두 3점입니다.</li>
+      <li>선택형 답은 문항의 선택지를 누르거나 오른쪽 위 <b>답안지</b>에서 표시할 수 있습니다. 다시 누르면 표시가 지워집니다.</li>
+      <li>인터랙티브 문항은 모든 칸을 채운 상태로 채점하며, 부분 점수는 없습니다. 정답 여부는 <b>채점하기</b>를 누르기 전에는 알려 주지 않습니다.</li>
+      <li>답은 이 브라우저에 자동으로 저장됩니다. 채점 후에는 정답과 해설이 문항 아래에 나타납니다.</li>
+    </ul></div>
+  </section>
+
+  <section class="paper" id="part1">
+    <div class="part-h"><h2>Ⅰ. 선택형</h2><p>1~40번 · 5지 선다</p></div>
+    <div id="mcList"></div>
+  </section>
+
+  <section class="paper" id="part2">
+    <div class="part-h"><h2>Ⅱ. 인터랙티브</h2><p>41~50번 · 각 3점 · 화면에서 직접 조작하여 푸는 문항</p></div>
+    <div id="ixList"></div>
+    <div class="foot">※ 확인 사항: 답안지의 모든 문항을 표시했는지 확인한 뒤 채점하기를 누르시오.</div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="omr" id="omr" aria-label="답안지">
+  <div class="omr-h"><span>답안지 (OMR)</span><button class="btn small" id="omrClose" type="button">닫기</button></div>
+  <div class="omr-b" id="omrBody"></div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-c" id="modalC"></div></div>
+
+<script>
+/* ===== Ⅰ. 선택형 1~40번 ===== */
+const COMBO3 = ['ㄱ', 'ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'];
+const COMBO3B = ['ㄱ', 'ㄷ', 'ㄱ, ㄴ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'];
+const MARK5 = ['㉠', '㉡', '㉢', '㉣', '㉤'];
+
+const MC = [
+{
+  n: 1, pts: 1,
+  stem: '미국 애니메이션 〈네모바지 스폰지밥〉의 등장인물과 그 모티브가 된 동물을 짝지은 것으로 옳지 <u>않은</u> 것은?',
+  choices: [
+    '뚱이(Patrick) – 불가사리',
+    '집게사장(Mr. Krabs) – 게',
+    '징징이(Squidward) – 오징어',
+    '다람이(Sandy) – 다람쥐',
+    '퐁퐁 부인(Mrs. Puff) – 복어'
+  ],
+  layout: 'grid2',
+  ans: 3,
+  exp: `징징이의 영어 이름 Squidward에는 ‘squid(오징어)’가 들어 있지만, 원작자 스티븐 힐런버그가 밝힌 설정상 그는 <b>문어</b>이다. 문어는 다리가 8개인데, 작화를 단순하게 하려고 징징이에게는 다리를 6개만 그렸다는 일화가 유명하다.<br>
+  퐁퐁 부인은 놀라거나 겁을 먹으면 몸이 공처럼 부풀어 오르는 복어이고, 뚱이는 불가사리, 다람이는 텍사스 출신 다람쥐, 집게사장은 게이다.`
+},
+{
+  n: 2, pts: 2,
+  stem: '고양잇과 동물 가운데 포효(roar)를 하지 <u>못하는</u> 동물만을 <보기>에서 있는 대로 고른 것은?',
+  box: ['ㄱ. 치타', 'ㄴ. 눈표범', 'ㄷ. 재규어', 'ㄹ. 쿠거(퓨마)'],
+  boxInline: true,
+  choices: ['ㄱ, ㄴ', 'ㄱ, ㄹ', 'ㄷ, ㄹ', 'ㄱ, ㄴ, ㄹ', 'ㄴ, ㄷ, ㄹ'],
+  layout: 'row',
+  ans: 4,
+  exp: `사자·호랑이·재규어·표범처럼 표범속(<i>Panthera</i>)의 대형 고양이는 길고 두툼한 성대 덕분에 포효할 수 있다. <b>눈표범</b>은 표범속에 속하면서도 성대가 짧아 포효하지 못하고, ‘처프(chuff)’라 불리는 푸푸거리는 소리를 낸다.<br>
+  <b>치타</b>와 <b>쿠거</b>는 고양이아과에 속해 포효 대신 집고양이처럼 그르렁거린다. 쿠거는 퓨마·마운틴라이언·팬서 등 영어 이름이 40개가 넘어 ‘이름이 가장 많은 동물’로 기네스북에 올라 있다. 재규어는 포효할 수 있다.`
+},
+{
+  n: 3, pts: 1,
+  stem: '다음 글의 (가), (나)에 들어갈 동물을 옳게 짝지은 것은?',
+  passage: `한국·중국·일본의 12지(十二支)는 쥐에서 돼지까지 열두 동물로 이루어진다. 그런데 베트남의 12지에는 차이가 있어서, ( 가 ) 대신 <b>고양이</b>가, ( 나 ) 대신 <b>물소</b>가 들어간다. 따라서 베트남에서 ‘고양이띠’인 사람은 한국에서라면 ( 가 )띠가 된다.`,
+  choices: ['(가) 토끼 &nbsp; (나) 소', '(가) 토끼 &nbsp; (나) 말', '(가) 쥐 &nbsp; (나) 소', '(가) 호랑이 &nbsp; (나) 양', '(가) 쥐 &nbsp; (나) 양'],
+  layout: 'grid2',
+  ans: 1,
+  exp: `베트남 12지에서는 <b>토끼</b> 자리에 고양이가, <b>소</b> 자리에 물소가 들어간다. 토끼를 뜻하는 지지 ‘묘(卯)’의 베트남어 발음 ‘마오(Mão)’가 고양이 ‘메오(mèo)’와 비슷해 바뀌었다는 설이 널리 알려져 있으며, 벼농사에 물소가 더 친숙했기 때문에 소가 물소로 바뀌었다고 본다.`
+},
+{
+  n: 4, pts: 2,
+  stem: '<보기>에서 턱이 없는 무악류(無顎類)에 해당하는 동물만을 있는 대로 고른 것은?',
+  box: ['ㄱ. 칠성장어', 'ㄴ. 먹장어', 'ㄷ. 곰치', 'ㄹ. 전기뱀장어'],
+  boxInline: true,
+  choices: ['ㄱ', 'ㄱ, ㄴ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄹ', 'ㄱ, ㄷ, ㄹ'],
+  layout: 'row',
+  ans: 2,
+  exp: `<b>칠성장어</b>와 <b>먹장어</b>는 이름에 ‘장어’가 붙었을 뿐, 턱이 없는 원구류(무악류)로 뱀장어와는 거리가 멀다. 부산 등지에서 ‘꼼장어(곰장어)’라 부르며 구워 먹는 것이 먹장어이고, 칠성장어는 빨판 같은 입으로 다른 물고기에 달라붙어 피와 살을 먹는다. 잉글랜드의 헨리 1세가 칠성장어 요리를 과식해 죽었다는 기록도 남아 있다.<br>
+  <b>곰치</b>는 뱀장어목의 경골어류로, 목구멍 안쪽에 먹이를 끌어당기는 두 번째 턱(인두턱)까지 있다. <b>전기뱀장어</b>는 뱀장어가 아니라 남미의 김노투스목(칼고기 무리)에 속하는 물고기이며 당연히 턱이 있다.`
+},
+{
+  n: 5, pts: 1,
+  stem: '애니메이션 〈뽀롱뽀롱 뽀로로〉의 등장인물과 그 모티브가 된 동물을 짝지은 것으로 옳지 <u>않은</u> 것은?',
+  choices: ['에디 – 사막여우', '루피 – 비버', '포비 – 북극곰', '해리 – 벌새', '크롱 – 악어'],
+  layout: 'grid3',
+  ans: 5,
+  exp: `크롱은 악어가 아니라 알에서 깨어난 <b>아기 공룡</b>이다. 발명을 좋아하는 에디는 몸집에 비해 가장 큰 귀를 가진 갯과 동물인 사막여우(페넥여우), 요리를 잘하는 루피는 비버, 덩치 큰 포비는 북극곰, 노래를 좋아하는 해리는 벌새이다.`
+},
+{
+  n: 6, pts: 2,
+  stem: '레서판다에 대한 설명으로 옳지 <u>않은</u> 것은?',
+  choices: [
+    '서양에서 ‘판다(panda)’라는 이름은 원래 레서판다를 가리키는 말이었다.',
+    '자이언트판다와 마찬가지로 손목의 종자뼈가 길게 발달한 ‘가짜 엄지’를 가지고 있다.',
+    '자이언트판다와 같은 곰과(Ursidae)에 속하며, 둘은 서로 가장 가까운 현생 친척이다.',
+    '웹 브라우저 ‘파이어폭스(Firefox)’라는 이름은 레서판다를 부르는 별칭에서 따왔다.',
+    '히말라야 동부와 중국 남서부의 산림에 살며, 주로 대나무 잎을 먹는다.'
+  ],
+  ans: 3,
+  exp: `레서판다는 곰과가 아니라 독자적인 <b>레서판다과(Ailuridae)</b>의 유일한 현생종으로, 곰보다는 미국너구리·스컹크·족제비 등과 함께 족제비상과에 묶인다.<br>
+  ‘판다’라는 이름은 1825년 레서판다가 서양 학계에 먼저 소개되며 쓰였고, 이후 자이언트판다가 알려지자 둘을 구별하려고 ‘작은(lesser) 판다’라는 이름이 붙었다. 서로 다른 계통의 두 판다가 대나무를 쥐기 위해 각자 ‘가짜 엄지’를 진화시킨 것은 수렴 진화의 대표 사례로 꼽힌다. 모질라 재단은 Firefox가 레서판다의 별칭이라고 밝힌 바 있다.`
+},
+{
+  n: 7, pts: 1,
+  stem: '다음 글의 푸바오와 자이언트판다에 대한 설명으로 옳지 <u>않은</u> 것은?',
+  passage: `푸바오는 2020년 7월 20일 경기도 용인의 에버랜드에서 태어난, 우리나라 최초의 자연 번식 자이언트판다이다. ‘행복을 주는 보물’이라는 뜻의 이름을 얻은 푸바오는 큰 사랑을 받다가 2024년 4월 중국으로 돌아갔고, 반환되던 날에는 많은 시민이 배웅에 나섰다.`,
+  choices: [
+    '푸바오의 어미는 아이바오, 아비는 러바오이다.',
+    '2023년 7월에는 푸바오의 쌍둥이 동생인 루이바오와 후이바오가 태어났다.',
+    '자이언트판다는 식육목에 속하며, 장(腸)의 구조는 육식동물에 가깝다.',
+    '갓 태어난 새끼는 몸무게가 어미의 약 900분의 1에 불과할 만큼 작다.',
+    '갓 태어난 새끼도 눈 주위와 귀, 팔다리에 검은 털이 뚜렷해 성체와 같은 흑백 무늬를 띤다.'
+  ],
+  ans: 5,
+  exp: `갓 태어난 판다 새끼는 분홍빛 피부에 흰 솜털이 듬성듬성 난 모습이다. 생후 1주일 무렵부터 눈 주위·귀·어깨·다리의 피부가 먼저 거뭇해지고, 그 뒤에 검은 털이 자라 흑백 무늬가 완성된다.<br>
+  자이언트판다는 식육목 곰과 동물로 장이 짧은 육식동물형 소화기관을 가졌지만 먹이의 대부분이 대나무여서, 하루의 대부분을 먹는 데 쓴다. 갓난 새끼의 몸무게는 100g 안팎으로 어미의 약 1/900 수준이다.`
+},
+{
+  n: 8, pts: 2,
+  stem: '다음 글의 (가), (나)에 들어갈 말로 옳은 것은?',
+  passage: `1876년, 오스트리아 트리에스테의 한 해양 연구소에서 젊은 의대생 ( 가 )은/는 400마리가 넘는 뱀장어를 해부하며 수컷의 생식 기관을 찾으려 했지만 끝내 확인하지 못했다. 그는 훗날 전혀 다른 분야에서 이름을 떨치게 된다.<br>
+  뱀장어가 어디에서 알을 낳는지는 오랫동안 수수께끼였다. 20세기 초 덴마크의 요하네스 슈미트는 대서양 곳곳에서 잡은 유생의 크기가 점점 작아지는 방향을 추적하여 산란장을 ( 나 )(으)로 지목했고, 2022년에는 위성 추적 장치를 단 유럽뱀장어가 실제로 그 해역까지 헤엄쳐 간 것이 처음으로 확인되었다.`,
+  choices: [
+    '(가) 지그문트 프로이트 &nbsp; (나) 사르가소해',
+    '(가) 지그문트 프로이트 &nbsp; (나) 마리아나 해구',
+    '(가) 이반 파블로프 &nbsp; (나) 사르가소해',
+    '(가) 그레고어 멘델 &nbsp; (나) 북해',
+    '(가) 찰스 다윈 &nbsp; (나) 사르가소해'
+  ],
+  ans: 1,
+  exp: `정신분석학의 창시자 <b>지그문트 프로이트</b>는 학생 시절 트리에스테에서 뱀장어의 정소를 찾는 연구를 했지만 실패했다.<br>
+  유럽뱀장어와 아메리카뱀장어는 북대서양의 <b>사르가소해</b>에서 태어나 버들잎 모양의 유생(렙토세팔루스)으로 해류를 타고 이동한 뒤, 투명한 실뱀장어가 되어 강을 거슬러 오른다. 참고로 우리나라 민물장어인 일본뱀장어의 산란장은 마리아나 제도 서쪽 해역으로 밝혀졌다.`
+},
+{
+  n: 9, pts: 1,
+  stem: '다음 글에 언급된 두 동물에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  passage: `고대 그리스어 ‘히포스(hippos)’는 말(馬)을 뜻한다. 하마(hippopotamus)는 ‘강의 말’이라는 뜻이고, 해마의 속명 히포캄푸스(<i>Hippocampus</i>)는 ‘말’과 ‘바다 괴물’을 합친 말이다. 사람 뇌에서 기억을 담당하는 ‘해마’라는 이름도 그 모양이 해마를 닮은 데서 왔다.`,
+  box: [
+    'ㄱ. 하마는 하루의 대부분을 물속에서 보내지만, 물에 뜨거나 헤엄을 치지는 못해 강바닥을 걷거나 박차며 이동한다.',
+    'ㄴ. 하마의 피부에서 나오는 붉은 분비물은 땀에 피가 섞여 나온 것이다.',
+    'ㄷ. 해마는 암컷이 수컷의 육아낭에 알을 낳으면, 수컷이 알을 품었다가 새끼를 낳는다.'
+  ],
+  choices: COMBO3,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄴ. 하마의 붉은 분비물은 흔히 ‘피땀’이라 불리지만 피도 땀도 아니다. 히포수도릭산 등의 붉은·주황 색소가 든 분비물로, 햇빛을 막고 세균 번식을 억제하는 역할을 한다.<br>
+  ㄱ. 하마는 몸이 무거워 물에 뜨지 않으며, 물속에서는 바닥을 걷거나 차고 튀어 오르듯 이동한다. ㄷ. 해마는 수컷이 ‘임신’과 출산을 맡는 독특한 동물이다.`
+},
+{
+  n: 10, pts: 2,
+  stem: '뉴질랜드에 사는 동물에 대한 설명으로 옳지 <u>않은</u> 것은?',
+  choices: [
+    '카카포는 날지 못하는 야행성 앵무새로, 현생 앵무새 가운데 가장 무겁다.',
+    '키아앵무는 고산 지대에 사는 앵무새로, 호기심이 강해 자동차의 고무 부품을 뜯어 놓는 것으로 악명이 높다.',
+    '타카헤는 19세기 말 이후 멸종한 것으로 여겨졌으나 1948년에 다시 발견되었다.',
+    '투아타라는 생김새는 도마뱀과 비슷하지만, 옛도마뱀목(훼두목)의 유일한 현생 계통이다.',
+    '키위새는 몸집에 비해 매우 작은 알을 여러 개 낳아, 알 하나를 만드는 데 드는 부담이 적다.'
+  ],
+  ans: 5,
+  exp: `키위의 알은 어미 몸무게의 15~20%에 이를 만큼 커서, 몸집 대비 가장 큰 알을 낳는 새로 꼽힌다. 보통 한 번에 1개를 낳는다.<br>
+  카카포는 날지 못하는 세계에서 가장 무거운 앵무새로 멸종 위기에 처해 있고, 키아앵무는 남섬 고산 지대의 영리하고 장난기 많은 앵무새이다. 타카헤는 1948년 머치슨산맥에서 재발견되었다. 투아타라는 공룡 시대부터 이어진 옛도마뱀목의 마지막 생존자로 ‘살아 있는 화석’이라 불린다.`
+},
+{
+  n: 11, pts: 1,
+  stem: '동물에서 유래한 경제·사회 용어와 그 뜻을 짝지은 것으로 옳지 <u>않은</u> 것은?',
+  choices: [
+    '메기 효과 – 강력한 경쟁자의 등장이 기존 구성원들의 경쟁력을 오히려 끌어올리는 현상',
+    '코브라 효과 – 문제를 해결하려고 내놓은 대책이 오히려 문제를 더 키우는 현상',
+    '회색 코뿔소 – 발생 가능성이 극히 낮아 예측할 수 없지만, 일단 일어나면 엄청난 충격을 주는 사건',
+    '퍼스트 펭귄 – 불확실하고 위험한 상황에서 남보다 먼저 용기 있게 도전하는 선구자',
+    '레밍 효과 – 자신의 판단 없이 남들이 하는 대로 맹목적으로 따라가는 집단 행동'
+  ],
+  ans: 3,
+  exp: `③은 <b>블랙 스완(검은 백조)</b>에 대한 설명이다. <b>회색 코뿔소</b>는 덩치 큰 코뿔소가 멀리서 다가오는 것처럼 충분히 예상할 수 있고 파급력도 크지만 사람들이 애써 외면하는 위험을 가리킨다.<br>
+  코브라 효과는 영국 식민 통치기 인도에서 코브라를 줄이려고 포상금을 내걸자 사람들이 코브라를 사육해 오히려 늘어났다는 일화에서 나왔다. 레밍이 떼로 절벽에서 뛰어내린다는 이야기는 1958년 디즈니 다큐멘터리 〈하얀 광야〉의 연출로 널리 퍼진 속설이다.`
+},
+{
+  n: 12, pts: 2,
+  stem: '다음 글과 관련된 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  passage: `우리말 ‘독수리’의 ‘독’은 ‘대머리 독(禿)’ 자이다.`,
+  box: [
+    'ㄱ. 우리나라에서 겨울을 나는 ‘독수리’는 머리 부분에 깃털이 적은 대형 맹금류로, 주로 동물의 사체를 먹는다.',
+    'ㄴ. 미국의 국조인 흰머리수리(bald eagle)는 이름처럼 머리에 깃털이 없어 흰 피부가 드러나 있다.',
+    'ㄷ. 아메리카 대륙의 콘도르와 터키콘도르(칠면조독수리)는 생김새가 비슷하지만, 구대륙의 독수리와는 다른 과(科)로 분류된다.'
+  ],
+  choices: COMBO3,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄴ. 흰머리수리의 머리는 <b>흰 깃털</b>로 덮여 있다. 이름의 ‘bald’는 옛 영어에서 ‘희끗한, 흰 무늬가 있는’이라는 뜻으로 쓰였다.<br>
+  ㄱ. 우리말 ‘독수리’는 원래 머리가 벗어진 대형 맹금인 독수리(cinereous vulture)를 가리키며, 영어 eagle에 해당하는 우리말은 ‘수리’이다. ㄷ. 콘도르 무리(신대륙 독수리)는 콘도르과로, 수릿과에 속하는 구대륙 독수리와 생김새가 비슷해진 수렴 진화의 예이다.`
+},
+{
+  n: 13, pts: 1,
+  stem: '애니메이션 〈쿵푸팬더〉 시리즈의 등장인물과 그 모티브가 된 동물을 짝지은 것으로 옳지 <u>않은</u> 것은?',
+  choices: ['타이그리스 – 호랑이', '맨티스 – 사마귀', '바이퍼 – 코브라', '타이렁 – 눈표범', '우그웨이 – 거북'],
+  layout: 'grid3',
+  ans: 3,
+  exp: `바이퍼는 코브라가 아니라 살무사과의 <b>녹색 나무살무사(green tree viper)</b>를 모티브로 한 캐릭터이다. 타이그리스는 남중국호랑이, 맨티스는 사마귀, 1편의 악당 타이렁은 눈표범, 우그웨이 대사부는 갈라파고스땅거북이다.`
+},
+{
+  n: 14, pts: 2,
+  stem: '생물의 구조나 능력을 본뜬 기술(생체 모방)에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. 일본 신칸센 500계 열차의 길쭉한 앞부분은 물보라를 거의 일으키지 않고 물속으로 뛰어드는 물총새의 부리를 본떠, 터널에 진입할 때 생기는 굉음을 줄였다.',
+    'ㄴ. 같은 열차의 팬터그래프(집전 장치)에는 소리 없이 나는 올빼미 깃털의 톱니 구조를 응용해 바람 소음을 줄였다.',
+    'ㄷ. 찍찍이(벨크로)는 도마뱀붙이 발바닥의 미세한 털 구조를 본떠 발명되었다.'
+  ],
+  choices: COMBO3B,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄷ. 벨크로는 1940년대 스위스의 조르주 드 메스트랄이 산책 뒤 옷과 개털에 달라붙은 <b>우엉 열매의 갈고리 가시</b>를 관찰하고 발명했다. 도마뱀붙이 발바닥의 미세한 털(강모)이 판데르발스 힘으로 벽에 붙는 원리는 ‘게코 테이프’ 연구에 응용되고 있다.<br>
+  ㄱ, ㄴ. 신칸센 500계 개발에 참여한 기술자 나카쓰 에이지는 들새 관찰 동호인이었는데, 물총새의 부리와 올빼미의 깃털에서 소음 문제의 해법을 찾았다. 짐바브웨 하라레의 이스트게이트 센터가 흰개미 둔덕의 환기 원리를 응용한 것도 유명한 사례이다.`
+},
+{
+  n: 15, pts: 1,
+  stem: '다음 글의 (가), (나)에 들어갈 말로 옳은 것은?',
+  passage: `영화 〈주토피아〉(2016)에서 초식동물인 ( 가 ) 벨웨더 부시장은 육식동물들을 난폭하게 만드는 음모를 꾸민 흑막으로 밝혀진다. 그녀의 이름 ‘벨웨더(bellwether)’는 본래 ( 나 )을/를 가리키는 영어 단어로, 오늘날에는 ‘경기 흐름을 앞서 보여 주는 지표’라는 뜻으로도 쓰인다.`,
+  choices: [
+    '(가) 양 &nbsp; (나) 목에 방울을 달고 무리를 이끄는 거세한 숫양',
+    '(가) 양 &nbsp; (나) 무리에서 쫓겨나 홀로 지내는 늙은 양',
+    '(가) 염소 &nbsp; (나) 사람들의 죄를 짊어지고 광야로 보내지는 염소',
+    '(가) 염소 &nbsp; (나) 무리의 맨 뒤에서 위험을 살피는 염소',
+    '(가) 알파카 &nbsp; (나) 무리를 지키는 우두머리 수컷'
+  ],
+  ans: 1,
+  exp: `bellwether는 bell(방울)과 wether(거세한 숫양)를 합친 말로, 양치기가 방울을 달아 무리의 선두에 세운 숫양을 뜻한다. 벨웨더 부시장은 <b>양</b>이다. ③은 ‘희생양(scapegoat, 속죄 염소)’에 대한 설명이다.`
+},
+{
+  n: 16, pts: 2,
+  stem: '까마귓과 새에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. 칠석날 견우와 직녀가 만나도록 은하수에 놓인다는 오작교(烏鵲橋)는 까마귀와 까치가 놓는 다리이다.',
+    'ㄴ. 까치는 포유류가 아닌 동물로서는 처음으로, 거울에 비친 모습을 자신으로 알아보는 ‘거울 자기 인식’ 실험을 통과했다고 보고되었다.',
+    'ㄷ. 영국 런던탑에서는 ‘큰까마귀가 떠나면 탑과 왕국이 무너진다’는 전설에 따라 지금도 큰까마귀를 기른다.',
+    'ㄹ. 고구려 고분 벽화에서 해 속에 그려진 삼족오는 세 발 달린 까치이다.'
+  ],
+  choices: ['ㄱ, ㄴ', 'ㄱ, ㄹ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ', 'ㄴ, ㄷ, ㄹ'],
+  layout: 'row',
+  ans: 4,
+  exp: `ㄹ. 삼족오(三足烏)는 이름 그대로 해 속에 산다는 <b>세 발 달린 까마귀</b>이다. 일본 축구 국가대표팀 엠블럼의 야타가라스도 같은 계열의 상상의 새이다.<br>
+  ㄱ. 오작교의 ‘오(烏)’는 까마귀, ‘작(鵲)’은 까치이다. ㄴ. 2008년 독일 연구진은 유럽까치가 거울을 보며 몸에 붙은 표시를 떼어 내려는 행동을 보였다고 발표했다. ㄷ. 런던탑에서는 전설에 따라 늘 여섯 마리 이상의 큰까마귀를 기르며, 이들을 돌보는 전담 관리인(레이븐마스터)이 있다.`
+},
+{
+  n: 17, pts: 1,
+  stem: '다음 글의 (가) 새에 대한 설명으로 옳은 것은?',
+  passage: `1932년 오스트레일리아 서부에서는 밀밭을 망치는 이 새를 소탕하기 위해 군대가 기관총까지 동원했지만, 새들이 흩어져 달아나는 바람에 작전은 사실상 실패로 끝났다. 이 사건은 오늘날 ‘( 가 ) 전쟁’이라는 이름으로 회자된다.`,
+  choices: [
+    '타조 다음으로 키가 큰 현생 조류로, 암컷이 낳은 알을 수컷이 품고 새끼를 돌본다.',
+    '한쪽 발에 발가락이 두 개뿐이며, 현생 조류 가운데 가장 큰 알을 낳는다.',
+    '머리에 투구 모양의 볏이 있고, 단검 같은 발톱으로 사람을 해치기도 해 ‘세계에서 가장 위험한 새’로 불린다.',
+    '남아메리카의 팜파스 초원에 사는, 이 대륙에서 가장 큰 새이다.',
+    '콧구멍이 부리 끝에 있어 후각으로 땅속의 먹이를 찾는 야행성 새이다.'
+  ],
+  ans: 1,
+  exp: `(가)는 <b>에뮤</b>이다. 에뮤는 타조 다음으로 키가 큰 새로, 수컷이 약 8주 동안 거의 먹지도 않고 알을 품는다.<br>
+  ②는 타조, ③은 화식조(커서워리), ④는 레아, ⑤는 키위에 대한 설명이다. 이들은 모두 날개가 퇴화한 평흉류(주금류) 새이다.`
+},
+{
+  n: 18, pts: 2,
+  stem: '다음 글의 (가), (나)에 해당하는 동물에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  passage: `애니메이션 〈마다가스카〉(2005)에서 여우원숭이 왕국을 다스리는 줄리언 왕은 알락꼬리여우원숭이이다. 줄리언 왕을 보좌하는 신중한 신하 모리스는 ( 가 )이고, 여우원숭이들을 노리는 사나운 포식자 무리는 ( 나 )이다.`,
+  box: [
+    'ㄱ. (가)는 가늘고 긴 가운뎃손가락으로 나무를 두드려 그 속의 애벌레를 찾아 꺼내 먹는다.',
+    'ㄴ. (나)는 고양잇과에 속하는 마다가스카르 최대의 육식동물이다.',
+    'ㄷ. (가)와 (나)는 모두 마다가스카르섬에만 자연적으로 분포하는 고유종이다.'
+  ],
+  choices: COMBO3,
+  layout: 'row',
+  ans: 3,
+  exp: `(가)는 <b>아이아이</b>, (나)는 <b>포사</b>이다.<br>
+  ㄴ. 포사는 고양이를 닮았지만 몽구스와 가까운 마다가스카르몽구스과(Eupleridae)에 속한다.<br>
+  ㄱ. 아이아이는 나무를 두드려 소리로 속이 빈 곳을 찾고, 앞니로 구멍을 뚫은 뒤 가느다란 가운뎃손가락으로 애벌레를 꺼낸다. 현지에서는 불길한 동물로 여겨 박해받기도 했다. ‘여우원숭이(lemur)’라는 이름은 고대 로마의 망령 ‘레무레스(lemures)’에서 왔다.`
+},
+{
+  n: 19, pts: 1,
+  stem: '호랑이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. 1988 서울 올림픽의 ‘호돌이’와 2018 평창 동계 올림픽의 ‘수호랑’은 모두 호랑이를 모티브로 한 마스코트이다.',
+    'ㄴ. 20세기 초 일본의 한 지질학자가 한반도의 모양을 토끼에 빗대자, 최남선은 잡지 〈소년〉에 한반도를 대륙을 향해 뛰어오르는 호랑이의 모습으로 그린 그림을 실었다.',
+    'ㄷ. 호랑이의 줄무늬는 털에만 있어서, 털을 깎으면 피부에는 무늬가 남지 않는다.'
+  ],
+  choices: COMBO3B,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄷ. 호랑이는 <b>피부 자체에도</b> 줄무늬 모양의 색소가 있어서, 털을 밀어도 줄무늬가 보인다.<br>
+  ㄱ. 수호랑은 백호를 모티브로 했고, 평창 동계 패럴림픽의 마스코트 반다비는 반달가슴곰이다. ㄴ. 일본의 지질학자 고토 분지로가 1903년 한반도를 토끼 모양에 빗댄 것에 맞서, 최남선은 1908년 〈소년〉 창간호에 이른바 ‘맹호 형상’ 지도를 실었다.`
+},
+{
+  n: 20, pts: 2,
+  stem: '밑줄 친 ㉠~㉤ 중 옳지 <u>않은</u> 것은?',
+  passage: `오스트레일리아에서는 외래종인 토끼가 생태계를 망가뜨리는 골칫거리여서, 부활절 토끼 대신 <u>㉠ 토끼처럼 긴 귀를 가진 유대류 빌비</u>를 내세우는 캠페인이 벌어진다. 굴을 파고 사는 웜뱃은 <u>㉡ 육아낭의 입구가 뒤쪽을 향해 있어</u> 땅을 팔 때 흙이 들어가지 않으며, <u>㉢ 정육면체 모양의 똥</u>을 누는 것으로 유명하다. 로트네스트섬의 쿠오카는 늘 웃는 듯한 얼굴 덕분에 ‘세상에서 가장 행복한 동물’로 불리는데, <u>㉣ 섬의 이름은 17세기 네덜란드 탐험가가 이 동물을 커다란 쥐로 착각해 ‘쥐의 둥지’라 부른 데서</u> 유래했다. 한편 마지막으로 알려진 태즈메이니아호랑이(주머니늑대)는 <u>㉤ 1986년 호바트의 동물원에서</u> 숨을 거두었다.`,
+  choices: MARK5,
+  layout: 'row',
+  ans: 5,
+  exp: `마지막 태즈메이니아호랑이는 <b>1936년</b> 9월 7일 호바트의 보마리스 동물원에서 죽었다. 오스트레일리아는 이날을 ‘멸종 위기종의 날’로 기념한다.<br>
+  웜뱃의 정육면체 똥은 장의 탄성이 부위마다 달라 만들어진다는 연구로 2019년 이그노벨상(물리학상)을 받았다. 로트네스트섬은 1696년 네덜란드의 블라밍이 쿠오카를 쥐로 여겨 ‘Rottenest(쥐의 둥지)’라 부른 데서 이름이 붙었다.`
+},
+{
+  n: 21, pts: 1,
+  stem: '<보기>에서 설치목(쥐목)에 속하지 <u>않는</u> 동물만을 있는 대로 고른 것은?',
+  box: ['ㄱ. 고슴도치', 'ㄴ. 피카(우는토끼)', 'ㄷ. 호저', 'ㄹ. 땃쥐', 'ㅁ. 카피바라'],
+  boxInline: true,
+  choices: ['ㄱ, ㄴ', 'ㄱ, ㄹ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄹ', 'ㄴ, ㄹ, ㅁ'],
+  layout: 'row',
+  ans: 4,
+  exp: `<b>고슴도치</b>와 <b>땃쥐</b>는 두더지와 함께 진무맹장목(식충류)에 속하고, <b>피카</b>는 이름과 생김새와 달리 토끼와 같은 토끼목이다.<br>
+  가시가 있는 <b>호저</b>는 고슴도치와 무관한 설치류이며, 가시는 서로 다른 계통에서 따로 진화했다. <b>카피바라</b>는 현생 설치류 중 가장 큰 동물이다.`
+},
+{
+  n: 22, pts: 2,
+  stem: '다음 글의 (가)와 가장 가까운 친척 관계에 있는 현생 동물은?',
+  passage: `『태종실록』에 따르면 태종 11년(1411)에 일본에서 보내온 ( 가 )은/는 이듬해 자신의 모습을 비웃으며 침을 뱉은 전직 관리를 밟아 죽였다. 결국 이 동물은 전라도의 외딴섬으로 ‘유배’되는 신세가 되었다.`,
+  choices: ['하마', '코뿔소', '맥', '바다코끼리', '매너티'],
+  layout: 'row',
+  ans: 5,
+  exp: `(가)는 <b>코끼리</b>이다. 코끼리(장비목)는 해우류(매너티·듀공), 바위너구리(하이랙스)와 가장 가까우며, 모두 아프리카에서 기원한 아프리카수상목에 속한다.<br>
+  하마는 고래와, 코뿔소와 맥은 말과 가깝다. 바다코끼리는 이름에만 ‘코끼리’가 들어갈 뿐 물범·바다사자와 같은 기각류이다.`
+},
+{
+  n: 23, pts: 2,
+  stem: '다음 글의 (가) 동물에 대한 설명으로 옳은 것은?',
+  passage: `942년, 거란이 사신 30명과 함께 ( 가 ) 50필을 보내오자 고려 태조 왕건은 거란이 발해를 하루아침에 멸망시킨 무도한 나라라 하여 교류를 거부하였다. 사신들은 섬으로 유배되었고, ( 가 )은/는 개경의 만부교 아래에 매여 모두 굶어 죽었다.`,
+  choices: [
+    '등의 혹에는 물이 저장되어 있어, 사막에서 오랫동안 물을 마시지 않고 견딜 수 있다.',
+    '혹이 하나인 종은 중앙아시아가 원산지로, 혹이 둘인 종보다 추위에 강하다.',
+    '적혈구가 타원형이어서 탈수 상태에서도 혈액이 잘 흐르고, 한꺼번에 많은 물을 마셔도 잘 터지지 않는다.',
+    '남아메리카의 라마와 알파카는 생김새만 비슷할 뿐, 계통적으로는 사슴과에 속한다.',
+    '오늘날 야생 상태로 사는 단봉낙타 무리 가운데 가장 큰 것은 사하라 사막에 있다.'
+  ],
+  ans: 3,
+  exp: `(가)는 <b>낙타</b>이다(만부교 사건). 낙타의 적혈구는 포유류로서는 드물게 타원형이어서 탈수로 피가 끈끈해져도 잘 흐르고, 물을 한 번에 100L 가까이 마셔도 삼투압 변화에 잘 견딘다.<br>
+  ① 혹에는 물이 아니라 지방이 저장된다. ② 중앙아시아의 추운 건조 지대에 사는 것은 혹이 둘인 쌍봉낙타이다. ④ 라마와 알파카는 낙타과이다. ⑤ 야생 단봉낙타는 사실상 사라졌고, 오늘날 가장 큰 야생 무리는 19세기에 운송용으로 들여온 낙타의 후손인 <b>오스트레일리아</b> 내륙의 낙타들이다.`
+},
+{
+  n: 24, pts: 1,
+  stem: '조지 오웰의 소설 〈동물농장〉에 대한 설명으로 옳지 <u>않은</u> 것은?',
+  choices: [
+    '혁명을 주도한 나폴레옹과 스노볼은 돼지이다.',
+    '누구보다 성실하게 일한 말 복서는 병이 들자 도살업자에게 팔려 간다.',
+    '벤저민은 혁명에 냉소적인 태도를 보이는 늙은 당나귀이다.',
+    '길들여진 까마귀 모지스는 동물들이 죽은 뒤에 간다는 ‘얼음사탕 산’ 이야기를 퍼뜨린다.',
+    '“네 다리는 좋고, 두 다리는 나쁘다.”라는 구호를 외쳐 반대 의견을 묻어 버리는 것은 개들이다.'
+  ],
+  ans: 5,
+  exp: `이 구호를 끝없이 외치며 토론을 방해하는 것은 <b>양들</b>이다. 소설 후반에는 이 구호가 “네 다리는 좋고, 두 다리는 더 좋다.”로 바뀐다. 개들은 나폴레옹이 몰래 길러 낸 사병(私兵)으로, 공포 정치의 도구 역할을 한다.`
+},
+{
+  n: 25, pts: 2,
+  stem: '밑줄 친 ㉠~㉤ 중 옳지 <u>않은</u> 것은?',
+  passage: `족제빗과에서 땅 위에 사는 가장 큰 종은 <u>㉠ 울버린</u>으로, 마블 코믹스 영웅의 이름이 되기도 했다. 벌꿀오소리는 <u>㉡ 코브라 등 독사의 독에 상당한 저항성</u>을 지녀 독사를 사냥하기도 한다. 1971년 미국 페르미 국립가속기연구소에서는 <u>㉢ ‘펠리시아’라는 이름의 페럿</u>이 좁은 진공관 속을 지나며 청소용 줄을 끌어 주는 일을 맡았다. 2020년 덴마크 정부는 <u>㉣ 코로나19 변이 바이러스의 확산을 막기 위해 농장의 밍크 1,000만 마리 이상을 살처분</u>했다. 한편 지독한 냄새의 분비물로 유명한 스컹크는 <u>㉤ 족제빗과의 한 아과(亞科)로, 오소리와 같은 과</u>에 속한다.`,
+  choices: MARK5,
+  layout: 'row',
+  ans: 5,
+  exp: `스컹크는 분자 계통 연구 결과 족제빗과에서 분리되어 별도의 <b>스컹크과(Mephitidae)</b>로 분류된다.<br>
+  울버린은 몸집에 비해 힘이 매우 세고 먹성이 좋아 학명 <i>Gulo gulo</i>도 ‘대식가’라는 뜻이다. 펠리시아는 구멍 지름 30cm 남짓한 진공관 속을 지나며 줄을 끌어 주어, 그 줄로 청소 도구를 당겨 관을 닦을 수 있게 했다. 덴마크는 2020년 11월 밍크에서 사람에게 옮는 변이가 확인되자 약 1,700만 마리를 살처분했다.`
+},
+{
+  n: 26, pts: 2,
+  stem: '두족류에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. 남한에서 ‘오징어’라고 부르는 동물을 북한에서는 ‘낙지’라고 부른다.',
+    'ㄴ. 갈색 계열의 색 이름 ‘세피아(sepia)’는 갑오징어의 먹물에서 유래했다.',
+    'ㄷ. 앵무조개는 오징어나 문어처럼 껍데기가 몸속으로 퇴화해, 겉으로는 껍데기가 보이지 않는다.'
+  ],
+  choices: COMBO3B,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄷ. 앵무조개는 여러 개의 방으로 나뉜 <b>바깥 껍데기</b>를 지닌 ‘살아 있는 화석’으로, 방 사이를 잇는 관(연실관)으로 기체와 액체의 양을 조절해 떠오르고 가라앉는다. 쥘 베른 〈해저 2만 리〉의 잠수함과 세계 최초의 원자력 잠수함 이름이 ‘노틸러스(앵무조개)’이다.<br>
+  ㄱ. 남북한에서 오징어와 낙지의 이름이 서로 뒤바뀌어 쓰인다는 것은 잘 알려진 사실이다. ㄴ. sepia는 갑오징어를 뜻하는 그리스어에서 왔으며, 예전에는 실제로 갑오징어 먹물로 갈색 잉크를 만들었다.`
+},
+{
+  n: 27, pts: 1,
+  stem: '거북에 대한 설명으로 옳지 <u>않은</u> 것은?',
+  choices: [
+    '미국 만화 〈닌자 거북이〉의 네 주인공 이름은 르네상스 시대의 예술가들에게서 따왔다.',
+    '가야의 건국 신화에 전하는 〈구지가〉는 거북에게 머리를 내놓으라고 노래하는 내용이다.',
+    '핀타섬땅거북의 마지막 개체로 알려진 ‘외로운 조지’가 2012년에 죽으면서 이 거북은 멸종했다.',
+    '‘갈라파고스’라는 제도의 이름은 이곳에 사는 거대한 땅거북에서 비롯되었다.',
+    '모든 거북은 위험을 느끼면 목을 S자로 접어 머리를 등딱지 안으로 똑바로 집어넣는다.'
+  ],
+  ans: 5,
+  exp: `남반구에 사는 <b>곡경류(목을 옆으로 굽히는 거북)</b>는 머리를 등딱지 속으로 똑바로 넣지 못하고, 목을 옆으로 접어 등딱지 가장자리 밑에 숨긴다. 머리를 똑바로 집어넣는 것은 잠경류의 특징이다.<br>
+  닌자 거북이의 이름은 레오나르도·미켈란젤로·도나텔로·라파엘로에서 왔다. 〈구지가〉는 “거북아 거북아 머리를 내어라.”로 시작한다. ‘갈라파고(galápago)’는 등딱지가 말안장을 닮은 거북을 가리키던 옛 에스파냐어이다.`
+},
+{
+  n: 28, pts: 2,
+  stem: '갑각류와 그 주변 동물에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. ‘대게’의 ‘대’는 ‘크다(大)’는 뜻이 아니라, 다리 마디가 대나무를 닮았다는 데서 붙은 것이다.',
+    'ㄴ. 투구게는 이름과 달리 게보다 거미·전갈에 더 가깝고, 그 푸른 피는 의약품의 세균 내독소 검사 시약을 만드는 데 쓰인다.',
+    'ㄷ. 남극 생태계를 떠받치는 크릴은 대하·꽃게와 같은 십각목에 속하는 작은 새우이다.',
+    'ㄹ. ‘결국 모든 것은 게가 된다’는 인터넷 밈으로 알려진 ‘게화(carcinization)’는, 게가 아닌 갑각류 무리에서 게와 비슷한 몸 형태가 여러 차례 독립적으로 진화한 현상을 말한다.'
+  ],
+  choices: ['ㄱ, ㄴ', 'ㄷ, ㄹ', 'ㄱ, ㄴ, ㄷ', 'ㄱ, ㄴ, ㄹ', 'ㄴ, ㄷ, ㄹ'],
+  layout: 'row',
+  ans: 4,
+  exp: `ㄷ. 크릴은 새우처럼 생겼지만 십각목이 아니라 별도의 <b>난바다곤쟁이목</b>에 속한다.<br>
+  ㄱ. 대게는 다리 마디가 대나무를 닮아 붙은 이름이다(竹蟹). ㄴ. 투구게는 협각류로, 구리를 포함한 헤모시아닌 때문에 피가 푸르다. 이 피에서 얻는 LAL 시약은 주사제·백신의 오염 검사에 쓰인다. ㄹ. 왕게가 소라게와 비슷한 조상에서 게 모양으로 진화한 것이 대표적인 게화의 예이다.`
+},
+{
+  n: 29, pts: 2,
+  stem: '밑줄 친 ㉠~㉤ 중 옳지 <u>않은</u> 것은?',
+  passage: `조선의 임금이 평상시 집무할 때 쓰던 익선관(翼善冠)에는 <u>㉠ 매미의 날개를 본뜬 장식</u>이 달려 있는데, 매미가 문(文)·청(淸)·염(廉)·검(儉)·신(信)의 다섯 가지 덕을 지녔다고 여겼기 때문이다. 북아메리카의 주기매미는 <u>㉡ 13년 또는 17년마다</u> 한꺼번에 땅 위로 나오는데, 2024년에는 13년 주기와 17년 주기의 두 무리가 <u>㉢ 1803년 이후 처음으로</u> 같은 해에 함께 나타났다. 2003년 우리나라에 막대한 피해를 남긴 태풍 ‘매미’는 <u>㉣ 북한이 제출한 이름</u>이었다. 매미는 <u>㉤ 알-애벌레-번데기-어른벌레의 단계를 거치는 완전 탈바꿈 곤충</u>으로, 땅속에서 번데기 시기를 보낸다.`,
+  choices: MARK5,
+  layout: 'row',
+  ans: 5,
+  exp: `매미는 번데기 단계가 없는 <b>불완전 탈바꿈</b> 곤충이다. 땅속에서 애벌레(굼벵이)로 수년 동안 나무뿌리의 수액을 빨아 먹으며 자라다가, 땅 위로 올라와 허물을 벗고 어른벌레가 된다.<br>
+  익선관은 ‘매미 선(蟬)’ 자를 써서 翼蟬冠이라고도 적는다. 주기매미의 주기가 13과 17이라는 소수(素數)인 것은 주기가 다른 천적이나 경쟁 무리와 겹치는 일을 줄이기 위한 것이라는 가설이 있다.`
+},
+{
+  n: 30, pts: 1,
+  stem: '다음 글의 무뎅(Moo Deng)은 어떤 동물인가?',
+  passage: `2024년 여름, 태국 촌부리주의 카오키여우 오픈 주(Khao Kheow Open Zoo)에서 태어난 새끼 ‘무뎅(Moo Deng)’은 사육사에게 물을 맞고 버둥대며 심술을 부리는 영상이 퍼지면서 세계적인 인터넷 스타가 되었다. 이름은 태국어로 ‘탱글탱글한 돼지고기’라는 뜻이다.`,
+  choices: ['혹멧돼지', '피그미하마', '맥', '페커리', '코뿔소'],
+  layout: 'row',
+  ans: 2,
+  exp: `무뎅은 <b>피그미하마</b>이다. 피그미하마는 서아프리카(라이베리아 등)의 숲과 습지에 사는 멸종 위기종으로, 하마보다 훨씬 작고 무리를 짓지 않고 홀로 생활한다. 하마처럼 피부에서 붉은빛 분비물이 나온다.`
+},
+{
+  n: 31, pts: 2,
+  stem: '그림은 서로 다른 세 무리의 악어류 머리를 위에서 본 모습을 단순하게 나타낸 것이다. (가)~(다)에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  figure: 'CROC_FIG',
+  box: [
+    'ㄱ. (가)와 같은 주둥이를 가진 무리는 입을 다물어도 아래턱의 네 번째 이빨이 밖으로 드러나 보인다.',
+    'ㄴ. (나)와 같은 주둥이를 가진 무리에는 현생 파충류 가운데 가장 큰 바다악어가 속한다.',
+    'ㄷ. (다)는 남아시아의 강에 살며, 수컷의 주둥이 끝에 있는 혹을 가리키는 ‘항아리’라는 뜻의 힌디어에서 이름이 유래했다.'
+  ],
+  choices: COMBO3,
+  layout: 'row',
+  ans: 4,
+  exp: `(가)는 넓은 U자형 주둥이의 <b>앨리게이터</b>, (나)는 뾰족한 V자형 주둥이의 <b>크로커다일</b>, (다)는 가늘고 긴 주둥이 끝에 혹이 있는 <b>가비알</b>이다.<br>
+  ㄱ. 입을 다물었을 때 아래턱의 네 번째 이빨이 위턱 바깥으로 드러나는 것은 크로커다일의 특징이다. 앨리게이터는 위턱이 아래턱 이빨을 덮어 위쪽 이빨만 보인다. 앨리게이터 무리는 미국 남동부와 중국 양쯔강 유역에만 산다.<br>
+  ㄷ. 가비알(gharial)은 수컷 주둥이 끝의 혹 ‘가라(ghara, 항아리)’에서 이름이 왔으며, 가는 주둥이로 물고기를 잡는다.`
+},
+{
+  n: 32, pts: 2,
+  stem: '뱀과 관련된 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. ‘살모사(殺母蛇)’라는 이름은 새끼가 태어나며 어미를 죽인다는 속설에서 나왔지만, 실제로는 어미 몸속에서 알이 부화해 새끼로 태어나는 것일 뿐 어미가 죽지는 않는다.',
+    'ㄴ. 세계보건기구(WHO) 엠블럼에 그려진 지팡이는 두 마리의 뱀이 감고 있는 헤르메스의 지팡이(카두케우스)이다.',
+    'ㄷ. 프로그래밍 언어 ‘파이썬(Python)’의 이름은 비단뱀이 아니라 영국의 코미디 그룹 ‘몬티 파이선’에서 따왔다.'
+  ],
+  choices: COMBO3,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄴ. WHO 엠블럼의 지팡이는 의술의 신 아스클레피오스의 지팡이로, <b>뱀 한 마리</b>가 감겨 있다. 날개가 달리고 뱀 두 마리가 감긴 카두케우스는 전령의 신 헤르메스의 지팡이이다.<br>
+  ㄱ. 살모사(표준어 ‘살무사’)는 알을 몸속에서 부화시켜 새끼를 낳는 난태생 뱀이다. 새끼를 낳은 어미가 지쳐 늘어진 모습을 보고 생긴 속설로 보인다. ㄷ. 파이썬을 만든 귀도 반 로섬은 BBC 코미디 〈몬티 파이선의 날아다니는 서커스〉의 팬이었다.`
+},
+{
+  n: 33, pts: 1,
+  stem: '바다에 사는 포유류에 대한 설명으로 옳지 <u>않은</u> 것은?',
+  choices: [
+    '우리가 흔히 ‘물개’라 부르는 동물은 귓바퀴가 있는 물갯과로, 물범보다 바다사자와 더 가깝다.',
+    '바다사자는 뒷지느러미를 앞쪽으로 돌려 네 발로 걷듯이 육지를 이동할 수 있다.',
+    '바다코끼리의 긴 엄니는 수컷에게만 있으며, 암컷에게는 엄니가 없다.',
+    '해달은 잠을 잘 때 떠내려가지 않도록 서로 앞발을 잡거나 몸에 해초를 감는다.',
+    '일본 만화 〈보노보노〉의 주인공 보노보노는 해달이다.'
+  ],
+  ans: 3,
+  exp: `바다코끼리는 <b>암수 모두</b> 엄니(위턱 송곳니)가 있다. 수컷의 엄니가 더 크고 굵을 뿐이다. 엄니는 얼음 위로 몸을 끌어올리거나 숨구멍을 뚫는 데에도 쓰인다.<br>
+  해달은 성게를 즐겨 먹어, 해달이 사라지면 성게가 불어나 켈프(대형 갈조류) 숲이 황폐해진다. 이처럼 생태계에 큰 영향을 미치는 종을 핵심종이라 한다.`
+},
+{
+  n: 34, pts: 2,
+  stem: '상어와 가오리에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. 그린란드상어는 눈 수정체의 방사성 탄소 연대를 측정한 결과 수명이 최소 270년 이상으로 추정되어, 가장 오래 사는 척추동물로 꼽힌다.',
+    'ㄴ. 한국 기업이 만든 〈아기상어 체조(Baby Shark Dance)〉 영상은 유튜브 동영상 가운데 처음으로 조회 수 100억 회를 넘었다.',
+    'ㄷ. ‘크로커다일 헌터’로 유명했던 스티브 어윈은 2006년 백상아리의 습격을 받아 목숨을 잃었다.'
+  ],
+  choices: COMBO3B,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄷ. 스티브 어윈은 그레이트배리어리프에서 다큐멘터리를 촬영하던 중 <b>노랑가오리(stingray)</b>의 꼬리 가시에 가슴을 찔려 사망했다.<br>
+  ㄱ. 2016년 연구에서 가장 큰 개체의 나이는 약 392±120년으로 추정되었다. 그린란드상어는 1년에 1cm 정도밖에 자라지 않으며 150살쯤 되어야 번식할 수 있다. ㄴ. 핑크퐁의 〈아기상어 체조〉는 2022년 1월 유튜브 최초로 100억 뷰를 돌파했다.`
+},
+{
+  n: 35, pts: 2,
+  stem: '양서류와 관련된 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. 멕시코도롱뇽을 부르는 이름 ‘우파루파’는 1980년대 일본의 TV 광고에서 붙여진 것이고, 원산지에서는 ‘아홀로틀’이라고 부른다.',
+    'ㄴ. 2000년대 천성산 고속철도 터널 공사를 둘러싸고 도롱뇽을 원고로 내세운 소송에서, 대법원은 도롱뇽의 당사자 자격을 인정하고 공사 중지를 명령했다.',
+    'ㄷ. 셰익스피어의 〈맥베스〉에서 마녀들이 끓이는 약재 목록에는 ‘영원(newt)의 눈알’과 ‘개구리의 발가락’이 들어간다.'
+  ],
+  choices: COMBO3,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄴ. 2006년 대법원은 자연물인 도롱뇽에게는 소송을 수행할 <b>당사자 능력이 없다</b>며 각하했고, 터널 공사는 계속되었다. ‘도롱뇽 소송’은 자연의 권리 논쟁을 불러일으킨 사례로 남았다.<br>
+  ㄱ. ‘우파루파’는 1985년 일본의 즉석 야키소바 광고에 등장하면서 붙은 이름이다. 아홀로틀은 다 자란 뒤에도 겉아가미를 단 유생의 모습을 유지하는 유형성숙(幼形成熟)으로 유명하며, 2021년 멕시코 50페소 지폐에도 그려졌다. ㄷ. “Eye of newt, and toe of frog”는 〈맥베스〉 4막 1장의 유명한 대사이다.`
+},
+{
+  n: 36, pts: 3,
+  stem: '매(falcon)에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. ‘알고도 모르는 체한다’는 뜻의 ‘시치미를 떼다’는, 사냥매의 주인을 밝히려고 꽁지깃에 매달던 이름표인 ‘시치미’에서 유래했다.',
+    'ㄴ. 유전체 연구 결과, 매는 생김새가 비슷한 수리·독수리보다 앵무새·참새류와 더 가까운 계통으로 밝혀졌다.',
+    'ㄷ. 송골매(매)가 낼 수 있는 시속 300km 이상의 최고 속도는 날개를 힘차게 퍼덕이는 수평 비행에서 측정된 것이다.'
+  ],
+  choices: COMBO3B,
+  layout: 'row',
+  ans: 3,
+  exp: `ㄷ. 매의 최고 속도는 높은 곳에서 날개를 접고 먹이를 향해 내리꽂는 <b>급강하(스툽)</b> 때 나온다. 수평 비행 속도는 이보다 훨씬 느리다.<br>
+  ㄱ. 시치미는 매의 주인 이름 등을 적어 꽁지에 단 뿔 조각으로, 남의 매를 잡은 사람이 이를 떼어 내고 제 것인 척한 데서 ‘시치미를 떼다’라는 말이 나왔다. 매사냥은 2010년 우리나라를 포함한 여러 나라가 함께 유네스코 인류무형문화유산에 올렸다.<br>
+  ㄴ. 2008년 대규모 조류 계통 연구에서 매과는 수릿과와 따로 떨어져 앵무새·참새목과 한 무리로 묶였다. 맹금류의 비슷한 생김새는 수렴 진화의 결과이다.`
+},
+{
+  n: 37, pts: 3,
+  stem: '밑줄 친 ㉠~㉤ 중 옳지 <u>않은</u> 것은?',
+  passage: `중국 요리의 고급 식재료인 ‘제비집’은 <u>㉠ 제비가 진흙으로 지은 둥지가 아니라</u>, 동남아시아 해안 동굴에 사는 금사연이 침을 굳혀 만든 둥지이다. 금사연이 속한 칼새 무리는 생김새와 생활 방식이 제비와 닮았지만, <u>㉡ 계통적으로는 제비보다 벌새와 훨씬 가깝다.</u> 칼새의 일종인 유럽칼새는 <u>㉢ 번식기가 아닐 때 최대 10개월 가까이 땅에 내려앉지 않고</u> 하늘에서 지내는 것으로 확인되었다. 한편 벌새는 <u>㉣ 날개를 8자 모양으로 움직여 공중에 멈춰 있거나 뒤로 날 수도 있으며</u>, 세계에서 가장 작은 새인 <u>㉤ 꿀벌벌새는 남아메리카 아마존 열대 우림 전역에 널리 분포한다.</u>`,
+  choices: MARK5,
+  layout: 'row',
+  ans: 5,
+  exp: `몸길이 5~6cm, 몸무게 2g 남짓한 꿀벌벌새는 <b>쿠바</b>에만 사는 고유종이다.<br>
+  ㉡ 칼새와 벌새는 함께 칼새목(Apodiformes)에 속하며, 제비(참새목)와 닮은 것은 하늘에서 곤충을 잡는 생활에 적응한 수렴 진화의 결과이다. ㉢ 2016년 스웨덴 연구진이 초소형 기록 장치로 유럽칼새가 10개월 가까이 비행만 하며 지낸다는 사실을 확인했다.`
+},
+{
+  n: 38, pts: 3,
+  stem: '영장류의 이름과 그 유래를 설명한 것으로 옳지 <u>않은</u> 것은?',
+  choices: [
+    '카푸친원숭이 – 머리털 모양과 빛깔이 카푸친 수도회 수도사의 두건 달린 옷을 닮아 붙은 이름으로, 커피 ‘카푸치노’도 같은 수도회에서 이름이 유래했다.',
+    '황제타마린 – 하얗게 늘어진 콧수염이 독일 제국의 황제 빌헬름 2세를 닮았다고 하여 붙은 이름이다.',
+    '콜로부스원숭이 – ‘잘려 나간’을 뜻하는 그리스어에서 온 이름으로, 앞발의 엄지가 거의 없는 특징을 가리킨다.',
+    '코주부원숭이 – 인도네시아에서는 큰 코와 불룩한 배가 식민 지배자를 닮았다고 하여 ‘네덜란드 원숭이’라는 별명으로 부르기도 한다.',
+    '오랑우탄 – 말레이어로 ‘붉은 털의 원숭이’라는 뜻으로, 온몸을 덮은 적갈색 털에서 이름이 유래했다.'
+  ],
+  ans: 5,
+  exp: `오랑우탄은 말레이어 ‘오랑(orang, 사람)’과 ‘후탄(hutan, 숲)’을 합친 말로 <b>‘숲의 사람’</b>이라는 뜻이다. 오랑우탄은 아시아에 사는 유일한 대형 유인원이며, 2017년에는 수마트라섬에서 새로운 종인 타파눌리오랑우탄이 보고되었다.<br>
+  카푸친 수도회의 갈색 수도복 빛깔은 커피 ‘카푸치노’의 이름에도 남아 있다. 코주부원숭이는 보르네오섬에만 사는 고유종이다.`
+},
+{
+  n: 39, pts: 3,
+  stem: '사슴과 그 친척 동물에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: [
+    'ㄱ. 영국 영어에서 ‘elk’라고 부르는 동물은 북아메리카에서 ‘moose’라고 부르는 동물과 같은 종이다.',
+    'ㄴ. 순록은 사슴과에서 암컷도 뿔이 자라는 거의 유일한 종이다.',
+    'ㄷ. 사향노루는 수컷의 뿔이 매우 크고 여러 갈래로 갈라져, 짝짓기 철에 다툼을 벌이는 데 쓰인다.',
+    'ㄹ. 디즈니 애니메이션 〈밤비〉의 원작 소설에서 주인공 밤비는 노루로 설정되어 있다.'
+  ],
+  choices: ['ㄱ, ㄴ', 'ㄷ, ㄹ', 'ㄱ, ㄴ, ㄷ', 'ㄱ, ㄴ, ㄹ', 'ㄴ, ㄷ, ㄹ'],
+  layout: 'row',
+  ans: 4,
+  exp: `ㄷ. 사향노루는 <b>뿔이 없고</b>, 대신 수컷의 위턱 송곳니가 엄니처럼 길게 자라 입 밖으로 나온다. 사향노루는 사슴과가 아닌 별도의 사향노루과로 분류된다. 수컷의 사향샘에서 얻는 사향 때문에 남획되었다.<br>
+  ㄱ. 유라시아의 큰사슴(<i>Alces alces</i>)을 영국에서는 elk, 북미에서는 moose라 하며, 북미에서 elk라 부르는 동물은 와피티이다. ㄴ. 순록의 수컷은 초겨울에 뿔이 빠지므로, 12월에도 뿔이 달린 산타클로스의 순록들은 암컷일 가능성이 높다는 우스개가 있다. ㄹ. 오스트리아 작가 펠릭스 잘텐의 원작에서 밤비는 유럽의 노루이며, 디즈니가 미국 관객에게 익숙한 흰꼬리사슴으로 바꾸었다.`
+},
+{
+  n: 40, pts: 3,
+  stem: '다음은 동물 행동학·신경 과학 분야의 학자와 그가 연구에 활용한 대표적인 동물을 짝지은 것이다. 옳은 것만을 <보기>에서 있는 대로 고른 것은?',
+  box: ['ㄱ. 카를 폰 프리슈 – 꿀벌', 'ㄴ. 콘라트 로렌츠 – 회색기러기', 'ㄷ. 니콜라스 틴베르헌 – 침팬지', 'ㄹ. 에릭 캔들 – 군소'],
+  boxInline: true,
+  choices: ['ㄱ, ㄴ', 'ㄷ, ㄹ', 'ㄱ, ㄴ, ㄷ', 'ㄱ, ㄴ, ㄹ', 'ㄴ, ㄷ, ㄹ'],
+  layout: 'row',
+  ans: 4,
+  exp: `ㄷ. 틴베르헌은 <b>큰가시고기</b>의 공격 행동과 <b>재갈매기</b> 새끼가 어미 부리의 붉은 점을 쪼는 행동 등을 연구했다. 침팬지 연구로 유명한 학자는 2025년 세상을 떠난 제인 구달이다.<br>
+  ㄱ~ㄷ의 세 학자는 1973년 노벨 생리의학상을 함께 받았다. 폰 프리슈는 꿀벌의 ‘8자 춤’이 먹이의 방향과 거리를 알려 준다는 것을 밝혔고, 로렌츠는 갓 부화한 회색기러기가 처음 본 움직이는 대상을 어미로 여기고 따르는 ‘각인’을 연구했다. ㄹ. 캔들은 신경 세포가 크고 단순한 바다 달팽이인 군소로 학습과 기억의 분자 메커니즘을 밝혀 2000년 노벨상을 받았다.`
+}
+];
+
+/* ===== Ⅱ. 인터랙티브 41~50번 ===== */
+const IX = [
+{
+  n: 41, pts: 3, type: 'match',
+  kind: '선 잇기',
+  stem: '왼쪽의 나라와 그 나라를 상징하는 동물(국가 동물·국조 등)을 선으로 이으시오.',
+  howto: '왼쪽 항목을 누른 다음 오른쪽 항목을 누르면 선이 이어집니다. 이어진 항목을 다시 누르면 선이 지워집니다. 오른쪽 동물 가운데 두 개는 짝이 없습니다.',
+  left: [
+    { id: 'pk', label: '파키스탄' },
+    { id: 'bt', label: '부탄' },
+    { id: 'gt', label: '과테말라' },
+    { id: 'pa', label: '파나마' },
+    { id: 'pe', label: '페루' },
+    { id: 'il', label: '이스라엘' }
+  ],
+  right: [
+    { id: 'harpy', label: '하피독수리' },
+    { id: 'saiga', label: '사이가영양' },
+    { id: 'takin', label: '타킨' },
+    { id: 'hoopoe', label: '후투티' },
+    { id: 'vicuna', label: '비쿠냐' },
+    { id: 'kea', label: '키아앵무' },
+    { id: 'quetzal', label: '케찰' },
+    { id: 'markhor', label: '마코르' }
+  ],
+  answer: { pk: 'markhor', bt: 'takin', gt: 'quetzal', pa: 'harpy', pe: 'vicuna', il: 'hoopoe' },
+  exp: `<ul class="exp-list">
+  <li><b>파키스탄 – 마코르</b>: 나선형으로 꼬인 거대한 뿔을 가진 야생 염소. 이름은 페르시아어로 ‘뱀을 먹는 자’라는 뜻이다.</li>
+  <li><b>부탄 – 타킨</b>: 15세기의 기인 승려 드룩파 쿤리가 소의 뼈에 염소의 머리를 붙여 만들었다는 전설이 있는 소과 동물.</li>
+  <li><b>과테말라 – 케찰</b>: 국조이자 화폐 단위의 이름. 아즈텍의 신 케찰코아틀(‘깃털 달린 뱀’)의 이름에도 들어 있다.</li>
+  <li><b>파나마 – 하피독수리</b>: 아메리카 열대 우림의 최상위 포식자로, 그리스 신화의 괴조 하르피이아에서 이름이 왔다.</li>
+  <li><b>페루 – 비쿠냐</b>: 국장(國章)에 그려진 국가 동물. 잉카 시대부터 왕족만 입을 수 있었던 최고급 털을 지녔으며, 알파카의 조상이다.</li>
+  <li><b>이스라엘 – 후투티</b>: 2008년 국민 투표를 거쳐 국조로 선정되었다.</li>
+  <li>짝이 없는 동물: 사이가영양(카자흐스탄 등 중앙아시아 초원), 키아앵무(뉴질랜드).</li></ul>`
+},
+{
+  n: 42, pts: 3, type: 'bins',
+  kind: '분류하기',
+  stem: '다음 동물 카드를 포유류의 세 무리 가운데 알맞은 곳에 모두 넣으시오.',
+  howto: '카드를 끌어다 놓거나, 카드를 누른 다음 넣을 상자를 누르세요. 상자 안의 카드를 누르면 다른 상자로 옮길 수 있습니다.',
+  bins: [
+    { id: 'mono', label: '단공류', sub: '알을 낳는 포유류' },
+    { id: 'mars', label: '유대류', sub: '' },
+    { id: 'plac', label: '태반류', sub: '' }
+  ],
+  cards: [
+    { id: 'platypus', label: '오리너구리', bin: 'mono' },
+    { id: 'echidna', label: '가시두더지', bin: 'mono' },
+    { id: 'opossum', label: '주머니쥐(오포섬)', bin: 'mars' },
+    { id: 'numbat', label: '넘배트', bin: 'mars' },
+    { id: 'quoll', label: '쿼울', bin: 'mars' },
+    { id: 'potoroo', label: '포토루', bin: 'mars' },
+    { id: 'devil', label: '태즈메이니아데블', bin: 'mars' },
+    { id: 'aardwolf', label: '아드울프(땅늑대)', bin: 'plac' },
+    { id: 'colugo', label: '콜루고', bin: 'plac' },
+    { id: 'pangolin', label: '천산갑', bin: 'plac' },
+    { id: 'anteater', label: '개미핥기', bin: 'plac' },
+    { id: 'aardvark', label: '땅돼지', bin: 'plac' }
+  ],
+  exp: `<ul class="exp-list">
+  <li><b>단공류</b>: 오리너구리, 가시두더지. 알을 낳으며 젖꼭지 없이 피부의 젖샘 부위로 젖이 배어 나온다.</li>
+  <li><b>유대류</b>: 주머니쥐(아메리카 대륙의 유대류로, 위협을 받으면 죽은 척하는 것으로 유명), 넘배트(흰개미를 먹는 낮 활동 유대류), 쿼울(점박이 육식 유대류), 포토루(쥐캥거루 무리), 태즈메이니아데블.</li>
+  <li><b>태반류</b>: 아드울프(흰개미를 먹는 하이에나과 동물), 콜루고(‘날여우원숭이’라고도 하지만 날지도 못하고 여우원숭이도 아닌, 영장류의 가장 가까운 친척), 천산갑(비늘로 덮인 유린목), 개미핥기(빈치류), 땅돼지(관치목, 코끼리와 같은 아프리카수상목).</li>
+  <li>흰개미를 먹는 넘배트·개미핥기·땅돼지·천산갑·아드울프는 서로 다른 계통에서 비슷한 모습으로 진화한 수렴 진화의 좋은 예이다.</li></ul>`
+},
+{
+  n: 43, pts: 3, type: 'order',
+  kind: '순서 배열',
+  stem: '다음 동물을 평균 임신 기간이 <b>긴 것부터 짧은 것</b> 순서로 배열하시오.',
+  howto: '카드를 끌어서 옮기거나 ▲·▼ 단추로 순서를 바꾸세요. 맨 위가 임신 기간이 가장 긴 동물입니다.',
+  items: [
+    { id: 'elephant', label: '아프리카코끼리' },
+    { id: 'giraffe', label: '기린' },
+    { id: 'horse', label: '말' },
+    { id: 'cow', label: '소' },
+    { id: 'pig', label: '돼지' },
+    { id: 'dog', label: '개' },
+    { id: 'opossum', label: '버지니아주머니쥐' }
+  ],
+  initial: ['pig', 'giraffe', 'opossum', 'cow', 'elephant', 'dog', 'horse'],
+  answer: ['elephant', 'giraffe', 'horse', 'cow', 'pig', 'dog', 'opossum'],
+  exp: `<b>아프리카코끼리(약 22개월) → 기린(약 15개월) → 말(약 11개월) → 소(약 9.5개월) → 돼지(약 114일) → 개(약 63일) → 버지니아주머니쥐(약 12~13일)</b><br>
+  코끼리는 육상 포유류 가운데 임신 기간이 가장 길다. 돼지의 임신 기간은 흔히 ‘3개월 3주 3일’로 외운다. 유대류인 주머니쥐는 2주도 안 되어 콩알만 한 새끼를 낳고, 새끼는 어미의 육아낭 속에서 나머지 성장을 마친다.`
+},
+{
+  n: 44, pts: 3, type: 'lock',
+  kind: '자물쇠 열기',
+  stem: '다섯 개의 다이얼을 돌려 금고의 비밀번호를 맞추시오. 각 다이얼의 숫자는 아래 단서의 답이다.',
+  howto: '다이얼의 ▲·▼ 단추를 누르거나, 다이얼 위에서 마우스 휠을 굴려 숫자를 바꾸세요. 맞았는지는 채점할 때 확인됩니다.',
+  clues: [
+    '기린의 목뼈(경추) 개수',
+    '아홉띠아르마딜로가 한 번에 낳는, 하나의 수정란에서 갈라져 나온 일란성 새끼의 수',
+    '말의 한 발에서 땅을 딛는 발가락(발굽)의 수',
+    '문어의 심장 개수',
+    '낙타의 위(胃)를 이루는 방의 개수'
+  ],
+  answer: [7, 4, 1, 3, 3],
+  exp: `비밀번호는 <b>7 4 1 3 3</b>이다.<ul class="exp-list">
+  <li>기린의 목뼈는 사람과 같은 <b>7개</b>이다. 뼈 하나하나가 매우 길 뿐이다.</li>
+  <li>아홉띠아르마딜로는 수정란 하나가 넷으로 갈라지는 다배 발생으로, 거의 언제나 성별이 같은 <b>일란성 네쌍둥이</b>를 낳는다.</li>
+  <li>말은 가운데 발가락 <b>하나</b>만 남아 발굽이 된 기제류(말목)이다.</li>
+  <li>문어는 온몸에 피를 보내는 심장 하나와 아가미에 피를 보내는 심장 둘, 모두 <b>3개</b>의 심장을 가진다. 헤모시아닌 때문에 피가 푸르다.</li>
+  <li>낙타는 되새김질을 하지만 위가 <b>3개의 방</b>으로 이루어져, 4개의 방을 가진 소·양 등의 반추동물과 구별된다.</li></ul>`
+},
+{
+  n: 45, pts: 3, type: 'pattern',
+  kind: '무늬 판별',
+  stem: '(가)~(마)는 다섯 종의 고양잇과 동물의 몸통 털 무늬를 확대하여 단순하게 그린 것이다. 각 그림에 해당하는 동물을 고르시오.',
+  howto: '각 그림 아래의 선택 상자에서 동물을 고르세요. 같은 동물을 두 번 고를 수는 없습니다.',
+  swatches: ['leopard', 'clouded', 'cheetah', 'snow', 'jaguar'],
+  options: [
+    { id: 'cheetah', label: '치타' },
+    { id: 'leopard', label: '표범' },
+    { id: 'jaguar', label: '재규어' },
+    { id: 'clouded', label: '구름표범' },
+    { id: 'snow', label: '눈표범' }
+  ],
+  exp: `(가) <b>표범</b>, (나) <b>구름표범</b>, (다) <b>치타</b>, (라) <b>눈표범</b>, (마) <b>재규어</b>
+  <ul class="exp-list">
+  <li><b>치타</b>: 매화 무늬가 아니라 속이 꽉 찬 둥근 검은 점이 고르게 흩어져 있다. 눈 안쪽에서 입가로 이어지는 검은 ‘눈물 줄’도 특징이다.</li>
+  <li><b>표범</b>: 작은 점들이 고리 모양으로 모인 매화 무늬(로제트)가 촘촘하며, 고리 <b>안에 점이 없다</b>.</li>
+  <li><b>재규어</b>: 표범보다 크고 각진 매화 무늬 <b>안쪽에 작은 점</b>이 하나 이상 찍혀 있다.</li>
+  <li><b>구름표범</b>: 가장자리가 짙은 커다란 구름 모양 무늬가 있어 이런 이름이 붙었다. 몸집에 비해 송곳니가 매우 길다.</li>
+  <li><b>눈표범</b>: 연한 잿빛 바탕에 크고 성긴 매화 무늬가 있어 눈 덮인 바위산에서 잘 숨는다.</li>
+  <li>‘흑표범’은 별도의 종이 아니라 멜라닌이 많은 표범이나 재규어로, 빛을 비추면 매화 무늬가 드러난다.</li></ul>`
+},
+{
+  n: 46, pts: 3, type: 'cycle',
+  kind: '생활사 순환도',
+  stem: '다음은 보름달물해파리의 생활사를 나타낸 순환도이다. 빈칸 (가)~(마)에 들어갈 단계를 카드에서 골라 채우시오.',
+  howto: '카드를 누른 다음 빈칸을 누르세요(끌어다 놓아도 됩니다). 채운 칸을 누르면 카드가 돌아갑니다. 카드 가운데 두 장은 쓰이지 않습니다.',
+  start: '수정란',
+  cards: [
+    { id: 'polyp', label: '폴립' },
+    { id: 'nauplius', label: '노플리우스' },
+    { id: 'medusa', label: '메두사' },
+    { id: 'planula', label: '플라눌라' },
+    { id: 'ephyra', label: '에피라' },
+    { id: 'lepto', label: '렙토세팔루스' },
+    { id: 'strobila', label: '스트로빌라' }
+  ],
+  answer: ['planula', 'polyp', 'strobila', 'ephyra', 'medusa'],
+  exp: `수정란 → (가) <b>플라눌라</b> → (나) <b>폴립</b> → (다) <b>스트로빌라</b> → (라) <b>에피라</b> → (마) <b>메두사</b> → 수정란
+  <ul class="exp-list">
+  <li>수정란에서 나온 섬모 유생 <b>플라눌라</b>는 헤엄쳐 다니다가 바위 등에 붙어 작은 말미잘 같은 <b>폴립</b>이 된다.</li>
+  <li>폴립은 몸이 접시를 쌓아 놓은 듯 여러 마디로 갈라지는 <b>스트로빌라</b>가 되고, 한 마디씩 떨어져 나간 어린 해파리가 <b>에피라</b>이다.</li>
+  <li>에피라가 자라 우리가 아는 우산 모양의 <b>메두사</b>가 되어 다시 정자와 난자를 만든다.</li>
+  <li>렙토세팔루스는 뱀장어의 유생, 노플리우스는 새우·따개비 등 갑각류의 유생이다. 홍해파리(<i>Turritopsis dohrnii</i>)는 성체가 폴립 단계로 되돌아갈 수 있어 ‘불사 해파리’로 불린다.</li></ul>`
+},
+{
+  n: 47, pts: 3, type: 'tree',
+  kind: '계통수 완성',
+  stem: '다음 계통수의 빈자리 (가)~(바)에 동물을 하나씩 배치하여, 오늘날 분자 계통학 연구로 널리 받아들여지는 유연관계를 완성하시오.',
+  howto: '동물 카드를 누른 다음 빈자리를 누르세요(끌어다 놓아도 됩니다). 계통수의 모양은 바꿀 수 없으며, 가지가 갈라진 순서가 늦을수록 가까운 친척입니다.',
+  cards: [
+    { id: 'whale', label: '고래' },
+    { id: 'cow', label: '소' },
+    { id: 'horse', label: '말' },
+    { id: 'hippo', label: '하마' },
+    { id: 'camel', label: '낙타' },
+    { id: 'pig', label: '돼지' }
+  ],
+  answer: ['horse', 'camel', 'pig', 'cow', ['hippo', 'whale'], ['hippo', 'whale']],
+  exp: `(가) <b>말</b> → (나) <b>낙타</b> → (다) <b>돼지</b> → (라) <b>소</b> → (마)·(바) <b>하마, 고래</b>(순서 무관)
+  <ul class="exp-list">
+  <li>말은 발굽이 홀수인 기제목(말·코뿔소·맥)으로, 나머지 우제류·고래 무리(경우제목)와 가장 먼저 갈라진다.</li>
+  <li>경우제목 안에서는 낙타 무리(낙타아목)가 가장 먼저 갈라지고, 이어서 돼지 무리가 갈라진다.</li>
+  <li>하마와 고래는 서로 가장 가까운 현생 친척이며(이 둘을 묶어 Whippomorpha라 한다), 이 둘이 소·사슴 등의 반추류와 자매 무리를 이룬다. 고래는 육상에서 살던 우제류 조상에서 진화했다.</li></ul>`
+},
+{
+  n: 48, pts: 3, type: 'venn',
+  kind: '벤 다이어그램',
+  stem: '원 A는 <b>포유류</b>, 원 B는 <b>이빨·가시·발톱 등으로 다른 동물의 몸에 독을 주입할 수 있는 동물</b>을 나타낸다. 각 동물을 알맞은 영역에 넣으시오.',
+  howto: '카드를 누른 다음 다이어그램의 영역을 누르세요(끌어다 놓아도 됩니다). 두 원 어디에도 속하지 않는 동물은 바깥 영역에 넣습니다.',
+  labelA: 'A 포유류',
+  labelB: 'B 독을 주입하는 동물',
+  cards: [
+    { id: 'platypus', label: '오리너구리', zone: 'AB' },
+    { id: 'loris', label: '슬로로리스', zone: 'AB' },
+    { id: 'echidna', label: '가시두더지', zone: 'A' },
+    { id: 'honeybadger', label: '벌꿀오소리', zone: 'A' },
+    { id: 'mongoose', label: '몽구스', zone: 'A' },
+    { id: 'gila', label: '길라몬스터', zone: 'B' },
+    { id: 'lionfish', label: '쏠배감펭', zone: 'B' },
+    { id: 'scorpion', label: '전갈', zone: 'B' },
+    { id: 'puffer', label: '복어', zone: 'O' },
+    { id: 'horseshoe', label: '투구게', zone: 'O' }
+  ],
+  exp: `<ul class="exp-list">
+  <li><b>A∩B</b>: 오리너구리(수컷 뒷다리의 며느리발톱에 독샘), 슬로로리스(팔꿈치 안쪽 샘의 분비물을 침과 섞어 독니로 주입하는 유일한 독 영장류).</li>
+  <li><b>A만</b>: 가시두더지(며느리발톱은 있으나 독을 주입하지 않음), 벌꿀오소리·몽구스(독사의 독에 저항성이 있을 뿐 독이 있는 동물은 아님).</li>
+  <li><b>B만</b>: 길라몬스터(아래턱의 독샘. 침 속 물질 엑센딘-4는 당뇨병 치료제 개발로 이어졌다), 쏠배감펭(지느러미 가시), 전갈(꼬리 끝 독침).</li>
+  <li><b>바깥</b>: 복어는 몸속에 테트로도톡신이 있어 먹으면 중독되지만 독을 주입하지는 않는다(독을 ‘주입’하는 venomous와 먹었을 때 해로운 poisonous의 차이). 투구게는 독이 없다.</li></ul>`
+},
+{
+  n: 49, pts: 3, type: 'crossword',
+  kind: '십자말풀이',
+  stem: '가로·세로 열쇠를 읽고 십자말풀이를 완성하시오. 한 칸에는 한 글자가 들어간다.',
+  howto: '열쇠 옆의 입력 칸에 답을 쓰면 퍼즐 판에 글자가 채워집니다. 글자 수가 맞아야 판에 표시됩니다.',
+  size: [9, 9],
+  words: [
+    { num: 1, dir: 'D', r: 0, c: 5, ans: '알바트로스', clue: '날개를 편 길이가 현생 조류 가운데 가장 긴 새 무리. 골프에서 기준 타수보다 3타 적게 홀을 마치는 것을 이 새의 이름으로 부르며, 콜리지의 시 〈늙은 수부의 노래〉에서 이 새를 쏘아 죽인 선원은 저주를 받는다.' },
+    { num: 2, dir: 'A', r: 2, c: 4, ans: '뉴트리아', clue: '남아메리카 원산의 대형 설치류. 1980년대 모피와 고기를 얻으려고 들여왔다가 낙동강 일대로 퍼져 생태계 교란 생물로 지정되었다.' },
+    { num: 3, dir: 'D', r: 2, c: 7, ans: '아나콘다', clue: '세계에서 가장 무거운 뱀 무리. 남아메리카의 늪과 강에 살며, 2024년에는 북부 개체군이 별개의 신종으로 발표되었다.' },
+    { num: 4, dir: 'A', r: 4, c: 3, ans: '오릭스', clue: '곧고 긴 뿔을 가진 영양. 아라비아의 한 종은 1972년 야생에서 사라졌으나 복원 사업 끝에 다시 늘어났으며, 옆모습이 뿔 하나처럼 보여 유니콘 전설의 기원으로 거론되기도 한다.' },
+    { num: 4, dir: 'D', r: 4, c: 3, ans: '오카피', clue: '콩고민주공화국의 열대 우림에 사는 기린과 동물. 엉덩이와 다리에 얼룩말 같은 줄무늬가 있어 처음에는 얼룩말의 친척으로 여겨졌다.' },
+    { num: 5, dir: 'A', r: 6, c: 2, ans: '카피바라', clue: '현생 설치류 가운데 몸집이 가장 큰 동물. 일본의 동물원에서 유자를 띄운 온천에 몸을 담근 모습으로 유명하다.' },
+    { num: 5, dir: 'D', r: 6, c: 2, ans: '카라칼', clue: '귀 끝에 검은 털 뭉치가 있어 터키어로 ‘검은 귀’라는 이름을 얻은 고양잇과 동물. 높이 뛰어올라 날아가는 새를 낚아채며, 러시아의 한 가정에서 기르던 개체는 ‘빅 플로파’라는 인터넷 밈이 되었다.' },
+    { num: 6, dir: 'D', r: 6, c: 5, ans: '라쿤', clue: '먹이를 앞발로 물에 씻는 듯한 행동 때문에 학명에 ‘씻는 자’라는 뜻의 lotor가 붙은 북아메리카의 동물. 영화 〈가디언즈 오브 갤럭시〉의 ‘로켓’이 이 동물이다. (영어 이름으로 쓸 것)' },
+    { num: 7, dir: 'A', r: 7, c: 0, ans: '임팔라', clue: '엉덩이의 검은 줄무늬가 ‘M’자처럼 보여 ‘초원의 패스트푸드’라는 우스개가 있는 아프리카의 영양. 미국 자동차의 모델 이름으로도 쓰였다.' }
+  ],
+  exp: `가로: 2 <b>뉴트리아</b>, 4 <b>오릭스</b>, 5 <b>카피바라</b>, 7 <b>임팔라</b> / 세로: 1 <b>알바트로스</b>, 3 <b>아나콘다</b>, 4 <b>오카피</b>, 5 <b>카라칼</b>, 6 <b>라쿤</b>
+  <ul class="exp-list">
+  <li>골프에서 기준 타수보다 1타 적으면 버디, 2타 적으면 이글, 3타 적으면 알바트로스(앨버트로스)라 한다. ‘목에 건 알바트로스’는 벗어날 수 없는 짐을 뜻하는 영어 관용 표현이다.</li>
+  <li>아라비아오릭스는 야생 절멸 뒤 복원되어 2011년 ‘취약’ 등급으로 낮아졌는데, 야생 절멸 종이 이 단계까지 회복된 첫 사례로 꼽힌다.</li>
+  <li>오카피는 기린의 유일한 현생 친척이며, 기린처럼 긴 혀로 나뭇잎을 훑어 먹는다.</li></ul>`
+},
+{
+  n: 50, pts: 3, type: 'chain',
+  kind: '끝말잇기',
+  stem: '단서에 해당하는 동물 이름을 차례로 쓰시오. 모든 답은 앞 답의 마지막 글자로 시작하는 끝말잇기를 이룬다.',
+  howto: '각 칸에 동물 이름을 쓰세요(띄어쓰기는 무시합니다). 앞 칸을 채우면 다음 칸이 어떤 글자로 시작해야 하는지 표시됩니다.',
+  steps: [
+    { ans: ['코알라'], clue: '하루 18~22시간을 잠으로 보내며, 독성이 있는 유칼립투스 잎을 주식으로 하는 유대류. 지문이 사람의 지문과 매우 비슷하다.' },
+    { ans: ['라마'], clue: '안데스산맥의 원주민이 야생 과나코를 길들여 만든 가축으로, 짐을 나르는 데 쓰였다. 애니메이션 〈쿠스코? 쿠스코!〉에서 황제 쿠스코가 마법에 걸려 이 동물로 변한다.' },
+    { ans: ['마게이'], clue: '뒷발의 발목 관절을 180°가량 돌릴 수 있어, 다람쥐처럼 나무줄기를 머리부터 거꾸로 타고 내려올 수 있는 중남미의 작은 고양잇과 동물.' },
+    { ans: ['이구아나'], clue: '갈라파고스 제도에는 바닷속 해조류를 뜯어 먹는, 바다에서 먹이를 구하는 유일한 도마뱀인 ‘바다○○○○’가 산다.' },
+    { ans: ['나무늘보'], clue: '너무 느리게 움직여 털에 조류(藻類)가 자라 초록빛을 띠기도 하며, 일주일에 한 번꼴로 땅에 내려와 배설한다. 〈주토피아〉에서 차량국 직원 ‘플래시’로 등장한다.' },
+    { ans: ['보노보'], clue: '콩고강 남쪽에만 사는 대형 유인원. 암컷들의 유대가 강한 사회를 이루며, 갈등을 몸을 맞대는 친밀한 행동으로 누그러뜨리는 것으로 알려져 있다.' },
+    { ans: ['보아뱀'], clue: '생텍쥐페리의 〈어린 왕자〉에서 화자가 여섯 살 때 그린 ‘모자’ 그림은 사실 코끼리를 통째로 삼켜 소화하고 있는 이 뱀이었다.' },
+    { ans: ['뱀잡이수리'], clue: '긴 다리로 뱀을 걷어차서 잡는 아프리카 초원의 맹금류. 머리 뒤의 깃털이 깃펜을 귀에 꽂은 서기를 닮아 영어 이름에 ‘secretary’가 붙었다는 설이 있으며, 수단과 남아프리카공화국의 국장에 그려져 있다.' }
+  ],
+  exp: `<b>코알라 → 라마 → 마게이 → 이구아나 → 나무늘보 → 보노보 → 보아뱀 → 뱀잡이수리</b>
+  <ul class="exp-list">
+  <li>코알라는 소화가 어려운 유칼립투스 잎을 먹고 에너지를 아끼려 대부분의 시간을 잔다.</li>
+  <li>라마는 과나코, 알파카는 비쿠냐를 길들인 가축이다.</li>
+  <li>바다이구아나는 바닷물과 함께 들이킨 염분을 콧구멍 옆의 샘으로 ‘재채기’하듯 뿜어낸다.</li>
+  <li>보노보는 침팬지와 함께 사람과 가장 가까운 현생 동물이다.</li>
+  <li>뱀잡이수리는 걸어 다니며 사냥하는 맹금으로, 발차기 한 번의 힘이 자기 체중의 몇 배에 이른다는 연구가 있다.</li></ul>`
+}
+];
+
+/* ===== 앱 ===== */
+(function () {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const CIRC = ['①', '②', '③', '④', '⑤'];
+const KO = ['가', '나', '다', '라', '마', '바', '사'];
+const STORE_KEY = 'animal-exam-v1';
+const TOTAL_TIME = 100 * 60;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
+  return e;
+}
+function svgEl(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffled(arr, seed) { const r = rng(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const norm = s => (s || '').replace(/\s+/g, '').trim();
+const esc = s => String(s).replace(/<보기>/g, '&lt;보기&gt;');
+
+/* ---------- 저장 ---------- */
+function blank() { return { mc: {}, ix: {}, meta: { name: '', id: '' }, timer: { left: TOTAL_TIME, running: false }, graded: false, theme: null }; }
+let S = blank();
+try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const o = JSON.parse(raw); if (o && typeof o === 'object') S = Object.assign(blank(), o); } } catch (e) { /* 저장소 사용 불가 */ }
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }, 120); }
+function ixState(n) { if (!S.ix[n]) S.ix[n] = {}; return S.ix[n]; }
+
+/* ---------- 그림: 악어 머리 ---------- */
+function crocFigure() {
+  const svg = svgEl('svg', { viewBox: '0 0 420 268', role: 'img', 'aria-label': '악어류 세 무리의 머리를 위에서 본 그림' });
+  const heads = [
+    'M25 222 C20 182 24 140 29 108 C33 66 38 30 60 24 C82 30 87 66 91 108 C96 140 100 182 95 222 Z',
+    'M25 222 C21 184 27 148 35 118 C43 84 49 50 53 32 C55 22 65 22 67 32 C71 50 77 84 85 118 C93 148 99 184 95 222 Z',
+    'M22 222 C19 192 25 172 39 162 C49 155 53 142 54 122 L54 44 C47 40 44 26 50 17 C55 11 65 11 70 17 C76 26 73 40 66 44 L66 122 C67 142 71 155 81 162 C95 172 101 192 98 222 Z'
+  ];
+  heads.forEach((d, i) => {
+    const g = svgEl('g', { transform: `translate(${i * 140 + 10},0)` });
+    g.append(svgEl('path', { d, fill: 'var(--fig-fill)', stroke: 'var(--fig)', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
+    const ey = i === 2 ? 190 : 188;
+    [[40, ey], [80, ey]].forEach(([x, y]) => {
+      g.append(svgEl('ellipse', { cx: x, cy: y, rx: 7, ry: 5, fill: 'var(--paper)', stroke: 'var(--fig)', 'stroke-width': 1.8 }));
+      g.append(svgEl('circle', { cx: x, cy: y, r: 2, fill: 'var(--fig)' }));
+    });
+    const ny = i === 0 ? 34 : (i === 1 ? 30 : 24);
+    g.append(svgEl('circle', { cx: 56, cy: ny, r: 2.2, fill: 'var(--fig)' }));
+    g.append(svgEl('circle', { cx: 64, cy: ny, r: 2.2, fill: 'var(--fig)' }));
+    const t = svgEl('text', { x: 60, y: 254, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: 'var(--ink)', 'font-family': 'var(--serif)' });
+    t.textContent = `(${KO[i]})`;
+    g.append(t);
+    svg.append(g);
+  });
+  return h('div', { class: 'figure' }, svg);
+}
+const FIGURES = { CROC_FIG: crocFigure };
+
+/* ---------- 그림: 고양잇과 털 무늬 ---------- */
+function scatter(r, n, minD, pad) {
+  const pts = []; let tries = 0;
+  while (pts.length < n && tries < n * 80) {
+    tries++;
+    const x = -pad + r() * (200 + 2 * pad), y = -pad + r() * (200 + 2 * pad);
+    if (pts.every(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 >= minD * minD)) pts.push([x, y]);
+  }
+  return pts;
+}
+function ell(x, y, rx, ry, rot, fill) { return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}"/>`; }
+function ring(r, cx, cy, R, k, bw, bh, fill, gaps) {
+  let s = ''; const off = r() * Math.PI * 2; const skip = new Set();
+  for (let g = 0; g < gaps; g++) skip.add(Math.floor(r() * k));
+  for (let i = 0; i < k; i++) {
+    if (skip.has(i)) continue;
+    const a = off + i / k * Math.PI * 2 + (r() - .5) * .35;
+    const rr = R * (0.85 + r() * 0.3);
+    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    s += ell(x, y, bw * (0.75 + r() * .5), bh * (0.75 + r() * .5), a * 180 / Math.PI + 90, fill);
+  }
+  return s;
+}
+function blob(r, cx, cy, R, n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; const rr = R * (0.65 + r() * 0.55); pts.push([cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr * 0.85]); }
+  return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z';
+}
+function furSVG(type, seed) {
+  const r = rng(seed);
+  let bg, body = '';
+  const shade = (c1, c2) => `<defs><radialGradient id="g${seed}" cx="35%" cy="30%" r="90%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs><rect width="200" height="200" fill="url(#g${seed})"/>`;
+  if (type === 'cheetah') {
+    bg = shade('#e2b25e', '#c98f3c');
+    scatter(r, 120, 15, 8).forEach(([x, y]) => { const rx = 3.6 + r() * 2.2; body += ell(x, y, rx, rx * (0.8 + r() * .3), r() * 180, '#1b1611'); });
+  } else if (type === 'leopard') {
+    bg = shade('#dfa752', '#c48a39');
+    scatter(r, 60, 27, 12).forEach(([x, y]) => {
+      const R = 7 + r() * 2.5;
+      body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R - 2).toFixed(1)}" fill="#c27f30"/>`;
+      body += ring(r, x, y, R, 5 + Math.floor(r() * 2), 3.2, 2.3, '#1d1610', r() < .6 ? 1 : 0);
+    });
+  } else if (type === 'jaguar') {
+    bg = shade('#dba24c', '#bd8233');
+    scatter(r, 26, 42, 18).forEach(([x, y]) => {
+      const R = 13 + r() * 4;
+      body += `<path d="${blob(r, x, y, R - 3, 8)}" fill="#b06d26"/>`;
+      body += ring(r, x, y, R, 7 + Math.floor(r() * 2), 5.2, 3.6, '#1a130d', r() < .5 ? 1 : 0);
+      const nd = 1 + Math.floor(r() * 3);
+      for (let i = 0; i < nd; i++) body += ell(x + (r() - .5) * R * .7, y + (r() - .5) * R * .6, 2.2 + r(), 2 + r(), r() * 180, '#1a130d');
+    });
+  } else if (type === 'clouded') {
+    bg = shade('#c9b48d', '#a68e66');
+    scatter(r, 16, 50, 22).forEach(([x, y]) => {
+      const d = blob(r, x, y, 20 + r() * 6, 9);
+      body += `<path d="${d}" fill="#7e6440" stroke="#1f1913" stroke-width="5.5" stroke-linejoin="round" transform="rotate(${(-20 + r() * 40).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
+    });
+    scatter(r, 18, 30, 0).forEach(([x, y]) => { body += ell(x, y, 2 + r() * 1.5, 2 + r() * 1.2, r() * 180, '#1f1913'); });
+  } else if (type === 'snow') {
+    bg = shade('#e4e1da', '#c4bfb5');
+    scatter(r, 14, 54, 20).forEach(([x, y]) => {
+      const R = 15 + r() * 4;
+      body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R - 4).toFixed(1)}" fill="#c6c0b6"/>`;
+      body += ring(r, x, y, R, 7 + Math.floor(r() * 2), 7, 5, '#3a3633', r() < .5 ? 1 : 0);
+    });
+    scatter(r, 10, 44, 0).forEach(([x, y]) => { body += ell(x, y, 4 + r() * 2.5, 3.5 + r() * 2, r() * 180, '#3a3633'); });
+  }
+  return `<svg viewBox="0 0 200 200" xmlns="${NS}" aria-hidden="true">${bg}${body}</svg>`;
+}
+
+/* ---------- 선택형 ---------- */
+const mcEls = {};
+function renderMC(q) {
+  const art = h('article', { class: 'q', id: 'q' + q.n });
+  const pts = q.pts !== 2 ? ` <span class="pts">[${q.pts}점]</span>` : '';
+  art.append(h('div', { class: 'q-stem' }, h('span', { class: 'q-num' }, q.n + '.'), h('span', { class: 'q-text', html: esc(q.stem) + pts })));
+  if (q.passage) art.append(h('div', { class: 'passage', html: q.passage }));
+  if (q.figure) art.append(FIGURES[q.figure]());
+  if (q.box) {
+    const box = h('div', { class: 'box' + (q.boxInline ? ' inline' : '') }, h('div', { class: 'box-t' }, '<보기>'));
+    q.box.forEach(t => box.append(h('div', { class: 'box-i', html: t })));
+    art.append(box);
+  }
+  const ch = h('div', { class: 'choices ' + (q.layout || 'list') });
+  const btns = q.choices.map((c, i) => {
+    const b = h('button', { class: 'ch', type: 'button', 'aria-pressed': 'false', 'aria-label': `${q.n}번 ${i + 1}번 선택지` },
+      h('span', { class: 'cn' }, CIRC[i]), h('span', { class: 'ct', html: c }));
+    b.addEventListener('click', () => chooseMC(q.n, i + 1));
+    ch.append(b); return b;
+  });
+  art.append(ch);
+  mcEls[q.n] = { art, btns };
+  return art;
+}
+function chooseMC(n, v) {
+  if (S.graded) return;
+  S.mc[n] = S.mc[n] === v ? 0 : v;
+  if (!S.mc[n]) delete S.mc[n];
+  syncMC(n); updateProgress(); save();
+}
+function syncMC(n) {
+  const v = S.mc[n] || 0;
+  mcEls[n].btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === v)));
+  const row = omrRows[n];
+  if (row) row.bubs.forEach((b, i) => b.classList.toggle('on', i + 1 === v));
+}
+
+/* ---------- 인터랙티브 공통: 칩 선택/배치 ---------- */
+function makePicker(onDropTo) {
+  // 카드(칩) 하나를 고른 뒤 목적지를 누르는 방식 + 드래그 앤 드롭
+  const P = { sel: null, chips: {} };
+  P.chip = (id, label, extra) => {
+    const c = h('span', { class: 'chip', role: 'button', tabindex: '0', draggable: 'true', 'data-id': id }, label, extra || null);
+    c.addEventListener('click', e => {
+      if (S.graded) { e.stopPropagation(); return; }
+      // 다른 카드를 든 상태에서 다른 영역의 카드를 누르면 그 영역에 놓기(이벤트를 상위 영역으로 넘김)
+      const held = P.sel != null && P.sel !== id ? P.chips[P.sel] : null;
+      if (held && held.parentElement !== c.parentElement) return;
+      e.stopPropagation();
+      P.select(P.sel === id ? null : id);
+    });
+    c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } });
+    c.addEventListener('dragstart', e => { if (S.graded) { e.preventDefault(); return; } e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; P.select(id); });
+    P.chips[id] = c; return c;
+  };
+  P.select = id => { P.sel = id; Object.entries(P.chips).forEach(([k, c]) => c.classList.toggle('sel', k === id)); };
+  P.target = (el, dest) => {
+    el.addEventListener('click', e => { if (S.graded) return; if (P.sel != null) { e.stopPropagation(); const id = P.sel; P.select(null); onDropTo(id, typeof dest === 'function' ? dest(e) : dest); } });
+    el.addEventListener('dragover', e => { if (S.graded) return; e.preventDefault(); el.classList.add('drop-hi'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drop-hi'));
+    el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('drop-hi'); if (S.graded) return; const id = e.dataTransfer.getData('text/plain'); if (id) { P.select(null); onDropTo(id, typeof dest === 'function' ? dest(e) : dest); } });
+  };
+  return P;
+}
+
+/* ---------- 위젯 ---------- */
+const W = {};
+
+/* 41 선 잇기 */
+W.match = function (q, st, changed) {
+  st.pairs = st.pairs || {};
+  let selL = null, revealed = false;
+  const root = h('div', { class: 'w-match' });
+  const colL = h('div', { class: 'm-col m-left' }), colR = h('div', { class: 'm-col m-right' });
+  const svg = svgEl('svg', { class: 'match-lines' });
+  const itemsL = {}, itemsR = {};
+  q.left.forEach(it => {
+    const b = h('button', { class: 'm-item', type: 'button' }, h('span', null, it.label), h('span', { class: 'dot' }));
+    b.addEventListener('click', () => { if (S.graded) return; selL = selL === it.id ? null : it.id; paint(); });
+    itemsL[it.id] = b; colL.append(b);
+  });
+  q.right.forEach(it => {
+    const b = h('button', { class: 'm-item', type: 'button' }, h('span', null, it.label), h('span', { class: 'dot' }));
+    b.addEventListener('click', () => {
+      if (S.graded) return;
+      if (!selL) { const l = Object.keys(st.pairs).find(k => st.pairs[k] === it.id); if (l) { delete st.pairs[l]; changed(); paint(); } return; }
+      if (st.pairs[selL] === it.id) delete st.pairs[selL];
+      else { for (const k in st.pairs) if (st.pairs[k] === it.id) delete st.pairs[k]; st.pairs[selL] = it.id; }
+      selL = null; changed(); paint();
+    });
+    itemsR[it.id] = b; colR.append(b);
+  });
+  root.append(colL, colR, svg);
+  function center(el, wr) { const r = $('.dot', el).getBoundingClientRect(); return [r.left + r.width / 2 - wr.left, r.top + r.height / 2 - wr.top]; }
+  function line(a, b, cls) { svg.append(svgEl('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls || '' })); }
+  function paint() {
+    Object.entries(itemsL).forEach(([k, b]) => { b.classList.toggle('sel', k === selL); b.classList.toggle('linked', !!st.pairs[k]); });
+    const linkedR = new Set(Object.values(st.pairs));
+    Object.entries(itemsR).forEach(([k, b]) => b.classList.toggle('linked', linkedR.has(k)));
+    while (svg.firstChild) svg.firstChild.remove();
+    const wr = root.getBoundingClientRect();
+    if (!wr.width) return;
+    for (const [l, r] of Object.entries(st.pairs)) {
+      if (!itemsL[l] || !itemsR[r]) continue;
+      line(center(itemsL[l], wr), center(itemsR[r], wr), revealed ? (q.answer[l] === r ? 'ok' : 'bad') : '');
+    }
+    if (revealed) for (const [l, r] of Object.entries(q.answer)) if (st.pairs[l] !== r) line(center(itemsL[l], wr), center(itemsR[r], wr), 'miss');
+  }
+  new ResizeObserver(paint).observe(root);
+  window.addEventListener('load', paint);
+  setTimeout(paint, 50);
+  return {
+    root,
+    status: () => { const k = Object.keys(st.pairs).length; return k === 0 ? 0 : (k >= q.left.length ? 2 : 1); },
+    correct: () => q.left.every(it => st.pairs[it.id] === q.answer[it.id]),
+    reveal: () => { revealed = true; selL = null; paint(); },
+    legend: '초록 실선: 맞게 이은 선 · 빨간 점선: 틀리게 이은 선 · 초록 점선: 정답 연결'
+  };
+};
+
+/* 42 분류 */
+W.bins = function (q, st, changed) {
+  st.place = st.place || {};
+  let revealed = false;
+  const order = shuffled(q.cards.map(c => c.id), q.n * 7 + 3);
+  const byId = Object.fromEntries(q.cards.map(c => [c.id, c]));
+  const binMap = Object.fromEntries(q.bins.map(b => [b.id, b]));
+  const P = makePicker((id, dest) => { if (dest === 'pool') delete st.place[id]; else st.place[id] = dest; changed(); paint(); });
+  const pool = h('div', { class: 'pool' });
+  P.target(pool, 'pool');
+  const binEls = {};
+  const bins = h('div', { class: 'bins' }, q.bins.map(b => {
+    const c = h('div', { class: 'bin-c' });
+    const el = h('div', { class: 'bin' }, h('div', { class: 'bin-h' }, b.label, b.sub ? h('small', null, b.sub) : null), c);
+    P.target(el, b.id); binEls[b.id] = c; return el;
+  }));
+  order.forEach(id => P.chip(id, byId[id].label));
+  function paint() {
+    order.forEach(id => {
+      const chip = P.chips[id]; const dest = st.place[id];
+      (dest ? binEls[dest] : pool).append(chip);
+      chip.classList.remove('ok', 'bad'); const old = $('.fix', chip); if (old) old.remove();
+      if (revealed) {
+        const ok = dest === byId[id].bin; chip.classList.add(ok ? 'ok' : 'bad');
+        if (!ok) chip.append(h('span', { class: 'fix' }, '→ ' + binMap[byId[id].bin].label));
+      }
+    });
+  }
+  paint();
+  return {
+    root: h('div', null, pool, bins),
+    status: () => { const k = Object.keys(st.place).length; return k === 0 ? 0 : (k >= q.cards.length ? 2 : 1); },
+    correct: () => q.cards.every(c => st.place[c.id] === c.bin),
+    reveal: () => { revealed = true; P.select(null); paint(); }
+  };
+};
+
+/* 43 순서 배열 */
+W.order = function (q, st, changed) {
+  const ids = q.items.map(i => i.id);
+  if (!Array.isArray(st.order) || st.order.length !== ids.length || !ids.every(i => st.order.includes(i))) st.order = q.initial.slice();
+  const lab = Object.fromEntries(q.items.map(i => [i.id, i.label]));
+  let revealed = false, dragId = null;
+  const list = h('ol', { class: 'olist' });
+  function move(id, delta) { if (S.graded) return; const i = st.order.indexOf(id), j = i + delta; if (j < 0 || j >= st.order.length) return; st.order.splice(i, 1); st.order.splice(j, 0, id); st.touched = true; changed(); paint(); }
+  function paint() {
+    list.innerHTML = '';
+    st.order.forEach((id, idx) => {
+      const li = h('li', { draggable: S.graded ? 'false' : 'true', 'data-id': id },
+        h('span', { class: 'lbl' }, lab[id]),
+        h('button', { class: 'mv', type: 'button', 'aria-label': lab[id] + ' 위로', onclick: () => move(id, -1) }, '▲'),
+        h('button', { class: 'mv', type: 'button', 'aria-label': lab[id] + ' 아래로', onclick: () => move(id, 1) }, '▼'));
+      if (revealed) li.classList.add(q.answer[idx] === id ? 'ok' : 'bad');
+      li.addEventListener('dragstart', e => { if (S.graded) { e.preventDefault(); return; } dragId = id; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id); });
+      li.addEventListener('dragend', () => {
+        li.classList.remove('dragging'); if (!dragId) return; dragId = null;
+        const now = $$('li', list).map(x => x.dataset.id);
+        if (now.join() !== st.order.join()) { st.order = now; st.touched = true; changed(); }
+        paint();
+      });
+      li.addEventListener('dragover', e => {
+        if (!dragId) return; e.preventDefault();
+        const dragging = $('li.dragging', list); if (!dragging || dragging === li) return;
+        const r = li.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2;
+        list.insertBefore(dragging, after ? li.nextSibling : li);
+      });
+      list.append(li);
+    });
+  }
+  list.addEventListener('drop', e => e.preventDefault());
+  paint();
+  return {
+    root: h('div', null, h('p', { class: 'order-axis' }, '▲ 임신 기간이 길다'), list, h('p', { class: 'order-axis' }, '▼ 임신 기간이 짧다')),
+    status: () => st.touched ? 2 : 0,
+    correct: () => st.order.every((id, i) => id === q.answer[i]),
+    reveal: () => { revealed = true; paint(); }
+  };
+};
+
+/* 44 자물쇠 */
+W.lock = function (q, st, changed) {
+  if (!Array.isArray(st.d) || st.d.length !== q.answer.length) st.d = q.answer.map(() => 0);
+  const safe = h('div', { class: 'safe' }, h('div', { class: 'shackle' }));
+  const dials = h('div', { class: 'dials' });
+  const wins = [];
+  st.d.forEach((_, i) => {
+    const win = h('div', { class: 'win', 'aria-live': 'polite' }, String(st.d[i]));
+    const step = dlt => { if (S.graded) return; st.d[i] = (st.d[i] + dlt + 10) % 10; st.touched = true; win.textContent = st.d[i]; changed(); };
+    win.addEventListener('wheel', e => { if (S.graded) return; e.preventDefault(); step(e.deltaY > 0 ? -1 : 1); }, { passive: false });
+    wins.push(win);
+    dials.append(h('div', { class: 'dial' }, h('span', { class: 'idx' }, CIRC[i]),
+      h('button', { type: 'button', 'aria-label': CIRC[i] + ' 다이얼 올리기', onclick: () => step(1) }, '▲'), win,
+      h('button', { type: 'button', 'aria-label': CIRC[i] + ' 다이얼 내리기', onclick: () => step(-1) }, '▼')));
+  });
+  safe.append(dials);
+  const clues = h('ol', { class: 'clues' }, q.clues.map((c, i) => h('li', null, h('b', null, String(i + 1)), h('span', null, c))));
+  return {
+    root: h('div', { class: 'lock' }, safe, clues),
+    status: () => st.touched ? 2 : 0,
+    correct: () => st.d.every((v, i) => v === q.answer[i]),
+    reveal: function () { const ok = this.correct(); safe.classList.add(ok ? 'ok' : 'bad'); if (ok) safe.classList.add('open'); }
+  };
+};
+
+/* 45 무늬 판별 */
+W.pattern = function (q, st, changed) {
+  if (!Array.isArray(st.sel) || st.sel.length !== q.swatches.length) st.sel = q.swatches.map(() => '');
+  const labels = Object.fromEntries(q.options.map(o => [o.id, o.label]));
+  const sels = [], cells = [];
+  const grid = h('div', { class: 'swatches' });
+  q.swatches.forEach((type, i) => {
+    const sel = h('select', { 'aria-label': `(${KO[i]}) 무늬의 동물` }, h('option', { value: '' }, '― 선택 ―'), q.options.map(o => h('option', { value: o.id }, o.label)));
+    sel.value = st.sel[i];
+    sel.addEventListener('change', () => {
+      const v = sel.value; const j = st.sel.indexOf(v);
+      if (v && j !== -1 && j !== i) { st.sel[j] = ''; sels[j].value = ''; }
+      st.sel[i] = v; changed();
+    });
+    sels.push(sel);
+    const cell = h('div', { class: 'sw' }, h('div', { class: 'img', html: furSVG(type, 1000 + i * 37) }), h('span', { class: 'tag' }, `(${KO[i]})`), sel, h('span', { class: 'fixl' }));
+    cells.push(cell); grid.append(cell);
+  });
+  return {
+    root: grid,
+    status: () => { const k = st.sel.filter(Boolean).length; return k === 0 ? 0 : (k === st.sel.length ? 2 : 1); },
+    correct: () => q.swatches.every((t, i) => st.sel[i] === t),
+    reveal: () => { cells.forEach((c, i) => { const ok = st.sel[i] === q.swatches[i]; c.classList.add(ok ? 'ok' : 'bad'); sels[i].disabled = true; if (!ok) $('.fixl', c).textContent = '정답: ' + labels[q.swatches[i]]; }); }
+  };
+};
+
+/* 공통: 칸(slot) 채우기 위젯 (순환도·계통수) */
+function slotWidget(q, st, changed, nSlots, mount, slotPos, slotLabel, isOk, correctLabel) {
+  if (!Array.isArray(st.slots) || st.slots.length !== nSlots) st.slots = Array(nSlots).fill(null);
+  let revealed = false;
+  const lab = Object.fromEntries(q.cards.map(c => [c.id, c.label]));
+  const order = shuffled(q.cards.map(c => c.id), q.n * 11 + 5);
+  const P = makePicker((id, dest) => {
+    const from = st.slots.indexOf(id);
+    if (dest === 'pool') { if (from !== -1) st.slots[from] = null; }
+    else {
+      const prev = st.slots[dest];
+      if (from !== -1) st.slots[from] = prev && from !== dest ? prev : null;
+      st.slots[dest] = id;
+    }
+    changed(); paint();
+  });
+  const pool = h('div', { class: 'pool' }); P.target(pool, 'pool');
+  order.forEach(id => P.chip(id, lab[id]));
+  const slots = [];
+  for (let i = 0; i < nSlots; i++) {
+    const [x, y] = slotPos(i);
+    const s = h('div', { class: 'slot', role: 'button', tabindex: '0', style: `left:${x}%;top:${y}%` });
+    s.addEventListener('click', () => { if (S.graded || P.sel != null) return; if (st.slots[i]) { st.slots[i] = null; changed(); paint(); } });
+    P.target(s, i);
+    slots.push(s); mount.append(s);
+  }
+  function paint() {
+    order.forEach(id => { const c = P.chips[id]; if (st.slots.includes(id)) c.remove(); else pool.append(c); });
+    slots.forEach((s, i) => {
+      s.innerHTML = ''; s.classList.remove('filled', 'ok', 'bad');
+      const id = st.slots[i];
+      s.append(h('span', { class: 'ph' }, slotLabel(i)));
+      if (id) { s.classList.add('filled'); s.append(h('span', null, lab[id])); }
+      if (revealed) { const ok = isOk(i, id); s.classList.add(ok ? 'ok' : 'bad'); if (!ok) s.append(h('span', { class: 'fix' }, '→ ' + correctLabel(i))); }
+    });
+  }
+  paint();
+  return {
+    pool,
+    status: () => { const k = st.slots.filter(Boolean).length; return k === 0 ? 0 : (k === nSlots ? 2 : 1); },
+    correct: () => st.slots.every((id, i) => isOk(i, id)),
+    reveal: () => { revealed = true; P.select(null); paint(); }
+  };
+}
+
+/* 46 생활사 순환도 */
+W.cycle = function (q, st, changed) {
+  const box = h('div', { class: 'cyc' });
+  const n = q.answer.length + 1; // 수정란 포함
+  const cx = 50, cy = 50, rx = 36, ry = 39;
+  const pos = i => { const a = -Math.PI / 2 + i / n * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; };
+  const svg = svgEl('svg', { viewBox: '0 0 100 86', preserveAspectRatio: 'none' });
+  // 화살표 호
+  const defs = svgEl('defs', {});
+  const mk = svgEl('marker', { id: 'ahc', viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 4, markerHeight: 4, orient: 'auto-start-reverse' });
+  mk.append(svgEl('path', { d: 'M0 0 L10 5 L0 10 z', class: 'ah' })); defs.append(mk); svg.append(defs);
+  for (let i = 0; i < n; i++) {
+    const a1 = -Math.PI / 2 + (i + 0.27) / n * Math.PI * 2, a2 = -Math.PI / 2 + (i + 0.73) / n * Math.PI * 2;
+    const p1 = [cx + Math.cos(a1) * rx, (cy + Math.sin(a1) * ry) * 0.86], p2 = [cx + Math.cos(a2) * rx, (cy + Math.sin(a2) * ry) * 0.86];
+    svg.append(svgEl('path', { d: `M${p1[0].toFixed(2)} ${p1[1].toFixed(2)} A ${rx} ${ry * 0.86} 0 0 1 ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`, 'marker-end': 'url(#ahc)', 'vector-effect': 'non-scaling-stroke' }));
+  }
+  box.append(svg);
+  const startPos = pos(0);
+  box.append(h('div', { class: 'slot fixed', style: `left:${startPos[0]}%;top:${startPos[1]}%` }, q.start));
+  const ansLab = Object.fromEntries(q.cards.map(c => [c.id, c.label]));
+  const sw = slotWidget(q, st, changed, q.answer.length, box, i => pos(i + 1), i => `(${KO[i]})`,
+    (i, id) => id === q.answer[i], i => ansLab[q.answer[i]]);
+  return { root: h('div', null, sw.pool, box), status: sw.status, correct: sw.correct, reveal: sw.reveal };
+};
+
+/* 47 계통수 */
+W.tree = function (q, st, changed) {
+  const box = h('div', { class: 'tree' });
+  const VW = 560, VH = 330, leafX = 420;
+  const ys = [35, 85, 135, 185, 235, 285];
+  const svg = svgEl('svg', { viewBox: `0 0 ${VW} ${VH}`, preserveAspectRatio: 'none' });
+  // 사다리형 계통수: (가,(나,(다,(라,(마,바)))))
+  const nodes = []; // [x, y]
+  let childY = (ys[4] + ys[5]) / 2; nodes[4] = [360, childY];
+  let p = 'M360 ' + ys[4] + ' L360 ' + ys[5] + ' M360 ' + ys[4] + ' L' + leafX + ' ' + ys[4] + ' M360 ' + ys[5] + ' L' + leafX + ' ' + ys[5];
+  const xs = [40, 120, 200, 280];
+  for (let k = 3; k >= 0; k--) {
+    const x = xs[k], cy2 = nodes[k + 1][1], cx2 = nodes[k + 1][0];
+    const y = (ys[k] + cy2) / 2; nodes[k] = [x, y];
+    p += ` M${x} ${ys[k]} L${x} ${cy2} M${x} ${ys[k]} L${leafX} ${ys[k]} M${x} ${cy2} L${cx2} ${cy2}`;
+  }
+  p += ` M10 ${nodes[0][1]} L40 ${nodes[0][1]}`;
+  svg.append(svgEl('path', { d: p, 'stroke-linecap': 'square', 'vector-effect': 'non-scaling-stroke' }));
+  box.append(svg);
+  const lab = Object.fromEntries(q.cards.map(c => [c.id, c.label]));
+  const isOk = (i, id) => { const a = q.answer[i]; return Array.isArray(a) ? a.includes(id) : id === a; };
+  const corr = i => { const a = q.answer[i]; return Array.isArray(a) ? a.map(x => lab[x]).join('/') : lab[a]; };
+  const sw = slotWidget(q, st, changed, 6, box, i => [(leafX + 8) / VW * 100, ys[i] / VH * 100], i => `(${KO[i]})`, isOk, corr);
+  return { root: h('div', null, sw.pool, box), status: sw.status, correct: sw.correct, reveal: sw.reveal };
+};
+
+/* 48 벤 다이어그램 */
+W.venn = function (q, st, changed) {
+  st.zone = st.zone || {};
+  let revealed = false;
+  const VW = 600, VH = 470, A = [235, 190], B = [365, 190], R = 155;
+  const box = h('div', { class: 'venn' });
+  const svg = svgEl('svg', { viewBox: `0 0 ${VW} ${VH}`, preserveAspectRatio: 'none' });
+  svg.append(svgEl('rect', { x: 6, y: 6, width: VW - 12, height: VH - 12, rx: 14, class: 'u' }));
+  svg.append(svgEl('circle', { cx: A[0], cy: A[1], r: R, class: 'ca' }));
+  svg.append(svgEl('circle', { cx: B[0], cy: B[1], r: R, class: 'cb' }));
+  const tA = svgEl('text', { x: A[0] - 110, y: 52, 'text-anchor': 'middle' }); tA.textContent = q.labelA.split(' ')[0];
+  const tB = svgEl('text', { x: B[0] + 110, y: 52, 'text-anchor': 'middle' }); tB.textContent = q.labelB.split(' ')[0];
+  svg.append(tA, tB);
+  const hit = svgEl('rect', { x: 0, y: 0, width: VW, height: VH, class: 'zh' });
+  svg.append(hit);
+  box.append(svg);
+  box.append(h('div', { class: 'vz-lbl', style: 'left:3%;top:3.2%' }, q.labelA));
+  box.append(h('div', { class: 'vz-lbl', style: 'right:3%;top:3.2%;text-align:right' }, q.labelB));
+  box.append(h('div', { class: 'vz-lbl', style: 'left:3%;top:76.5%' }, '어디에도 속하지 않음'));
+  const zones = {
+    A: h('div', { class: 'vz', style: 'left:9%;top:18%;width:22%;height:46%' }),
+    AB: h('div', { class: 'vz', style: 'left:40.5%;top:20%;width:19%;height:42%' }),
+    B: h('div', { class: 'vz', style: 'left:69%;top:18%;width:22%;height:46%' }),
+    O: h('div', { class: 'vz o', style: 'left:4%;top:81%;width:92%;height:15%' })
+  };
+  Object.values(zones).forEach(z => box.append(z));
+  const zoneAt = e => {
+    const r = box.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * VW, y = (e.clientY - r.top) / r.height * VH;
+    const inA = (x - A[0]) ** 2 + (y - A[1]) ** 2 <= R * R, inB = (x - B[0]) ** 2 + (y - B[1]) ** 2 <= R * R;
+    return inA && inB ? 'AB' : inA ? 'A' : inB ? 'B' : 'O';
+  };
+  const P = makePicker((id, dest) => { if (dest === 'pool') delete st.zone[id]; else st.zone[id] = dest; changed(); paint(); });
+  const pool = h('div', { class: 'pool' }); P.target(pool, 'pool');
+  P.target(box, zoneAt);
+  const order = shuffled(q.cards.map(c => c.id), q.n * 13 + 1);
+  const byId = Object.fromEntries(q.cards.map(c => [c.id, c]));
+  const zname = { A: 'A만', AB: 'A∩B', B: 'B만', O: '바깥' };
+  order.forEach(id => P.chip(id, byId[id].label));
+  function paint() {
+    order.forEach(id => {
+      const c = P.chips[id]; const z = st.zone[id];
+      (z ? zones[z] : pool).append(c);
+      c.classList.remove('ok', 'bad'); const old = $('.fix', c); if (old) old.remove();
+      if (revealed) { const ok = z === byId[id].zone; c.classList.add(ok ? 'ok' : 'bad'); if (!ok) c.append(h('span', { class: 'fix' }, '→ ' + zname[byId[id].zone])); }
+    });
+  }
+  paint();
+  return {
+    root: h('div', null, pool, box),
+    status: () => { const k = Object.keys(st.zone).length; return k === 0 ? 0 : (k >= q.cards.length ? 2 : 1); },
+    correct: () => q.cards.every(c => st.zone[c.id] === c.zone),
+    reveal: () => { revealed = true; P.select(null); paint(); }
+  };
+};
+
+/* 49 십자말풀이 */
+W.crossword = function (q, st, changed) {
+  st.v = st.v || {};
+  const [H, Wd] = q.size;
+  const cellMap = {}; // "r,c" -> [{wi, k}]
+  q.words.forEach((w, wi) => { [...w.ans].forEach((ch, k) => { const r = w.r + (w.dir === 'D' ? k : 0), c = w.c + (w.dir === 'A' ? k : 0); (cellMap[r + ',' + c] = cellMap[r + ',' + c] || []).push({ wi, k }); }); });
+  const grid = h('div', { class: 'cw-grid', role: 'img', 'aria-label': '십자말풀이 판' });
+  const cells = {};
+  const starts = {};
+  q.words.forEach(w => { starts[w.r + ',' + w.c] = w.num; });
+  for (let r = 0; r < H; r++) for (let c = 0; c < Wd; c++) {
+    const key = r + ',' + c;
+    const on = !!cellMap[key];
+    const el = h('div', { class: 'cw-cell' + (on ? ' on' : '') });
+    if (on && starts[key]) el.append(h('span', { class: 'no' }, String(starts[key])));
+    if (on) el.append(h('span', { class: 'lt' }));
+    cells[key] = el; grid.append(el);
+  }
+  let revealed = false;
+  const inputs = [];
+  const mk = dir => {
+    const wrap = h('div', null, h('h4', null, dir === 'A' ? '가로 열쇠' : '세로 열쇠'));
+    q.words.forEach((w, wi) => {
+      if (w.dir !== dir) return;
+      const inp = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', 'aria-label': `${dir === 'A' ? '가로' : '세로'} ${w.num}번 답`, value: st.v[wi] || '' });
+      inp.addEventListener('input', () => { st.v[wi] = inp.value; changed(); paint(); });
+      inp.addEventListener('focus', () => hl(wi, true)); inp.addEventListener('blur', () => hl(wi, false));
+      inputs[wi] = inp;
+      wrap.append(h('div', { class: 'cw-clue', 'data-wi': wi }, h('span', { class: 'cn2' }, String(w.num)), h('span', null, w.clue, ' ', h('span', { class: 'len' }, `(${w.ans.length}글자)`)), inp));
+    });
+    return wrap;
+  };
+  function hl(wi, on) { const w = q.words[wi]; [...w.ans].forEach((_, k) => { const r = w.r + (w.dir === 'D' ? k : 0), c = w.c + (w.dir === 'A' ? k : 0); cells[r + ',' + c].classList.toggle('hl', on); }); }
+  function paint() {
+    Object.entries(cellMap).forEach(([key, list]) => {
+      const letters = list.map(({ wi, k }) => { const v = norm(revealed ? q.words[wi].ans : st.v[wi]); return v.length === q.words[wi].ans.length ? v[k] : null; }).filter(Boolean);
+      const el = cells[key]; const lt = $('.lt', el);
+      const uniq = [...new Set(letters)];
+      lt.textContent = uniq.length === 1 ? uniq[0] : (uniq.length > 1 ? '?' : '');
+      el.classList.toggle('conf', uniq.length > 1);
+      if (revealed) { const wrong = list.some(({ wi }) => norm(st.v[wi]) !== q.words[wi].ans); el.classList.toggle('okc', !wrong); }
+    });
+  }
+  paint();
+  return {
+    root: h('div', { class: 'cw' }, grid, h('div', { class: 'cw-clues' }, mk('A'), mk('D'))),
+    status: () => { const k = q.words.filter((w, wi) => norm(st.v[wi]).length === w.ans.length).length; const any = q.words.some((w, wi) => norm(st.v[wi])); return k === q.words.length ? 2 : (any ? 1 : 0); },
+    correct: () => q.words.every((w, wi) => norm(st.v[wi]) === w.ans),
+    reveal: () => {
+      q.words.forEach((w, wi) => {
+        const inp = inputs[wi]; const ok = norm(st.v[wi]) === w.ans; inp.classList.add(ok ? 'ok' : 'bad'); inp.disabled = true;
+        if (!ok) inp.after(h('span', { class: 'fixline' }, '정답: ' + w.ans));
+      });
+      revealed = true; paint();
+    }
+  };
+};
+
+/* 50 끝말잇기 */
+W.chain = function (q, st, changed) {
+  if (!Array.isArray(st.v) || st.v.length !== q.steps.length) st.v = q.steps.map(() => '');
+  const list = h('ol', { class: 'chain' });
+  const needs = [], inputs = [];
+  q.steps.forEach((s, i) => {
+    const need = h('span', { class: 'need' });
+    const inp = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', 'aria-label': `${i + 1}번째 동물`, value: st.v[i] });
+    inp.addEventListener('input', () => { st.v[i] = inp.value; changed(); paintNeeds(); });
+    needs.push(need); inputs.push(inp);
+    list.append(h('li', null, h('span', { class: 'clue' }, s.clue), need, inp));
+  });
+  function paintNeeds() {
+    needs.forEach((n, i) => {
+      n.innerHTML = '';
+      if (i === 0) { n.textContent = '첫 번째 동물'; return; }
+      const prev = norm(st.v[i - 1]);
+      if (prev) { n.append('앞 답의 끝 글자 '); n.append(h('b', null, '‘' + prev.slice(-1) + '’')); n.append('(으)로 시작'); }
+      else n.textContent = '앞 칸을 먼저 채우세요';
+    });
+  }
+  paintNeeds();
+  return {
+    root: list,
+    status: () => { const k = st.v.filter(v => norm(v)).length; return k === 0 ? 0 : (k === st.v.length ? 2 : 1); },
+    correct: () => q.steps.every((s, i) => s.ans.includes(norm(st.v[i]))),
+    reveal: () => { q.steps.forEach((s, i) => { const ok = s.ans.includes(norm(st.v[i])); inputs[i].classList.add(ok ? 'ok' : 'bad'); inputs[i].disabled = true; if (!ok) inputs[i].after(h('span', { class: 'fixline' }, '정답: ' + s.ans[0])); }); }
+  };
+};
+
+/* ---------- 인터랙티브 렌더 ---------- */
+const ixW = {};
+function renderIX(q) {
+  const art = h('article', { class: 'ix', id: 'q' + q.n });
+  art.append(h('div', { class: 'ix-h' }, h('span', { class: 'q-num' }, q.n + '.'), h('span', { class: 'q-text', html: `<span class="kind">${q.kind}</span>${q.stem} <span class="pts">[${q.pts}점]</span>` })));
+  art.append(h('div', { class: 'howto' }, q.howto));
+  const st = ixState(q.n);
+  const w = W[q.type](q, st, () => { save(); syncIX(q.n); updateProgress(); });
+  ixW[q.n] = w;
+  art.append(h('div', { class: 'ix-body' }, w.root));
+  return art;
+}
+
+/* ---------- 답안지 ---------- */
+const omrRows = {};
+function renderOMR() {
+  const body = $('#omrBody');
+  body.append(h('div', { class: 'omr-sec' }, 'Ⅰ. 선택형 (1~40)'));
+  MC.forEach(q => {
+    const n = q.n;
+    const bubs = CIRC.map((c, i) => { const b = h('button', { class: 'bub', type: 'button', 'aria-label': `${n}번 ${i + 1}` }, String(i + 1)); b.addEventListener('click', () => chooseMC(n, i + 1)); return b; });
+    const num = h('span', { class: 'omr-n', title: '문항으로 이동' }, String(n));
+    num.addEventListener('click', () => jump(n));
+    const res = h('span', { class: 'res' });
+    const row = h('div', { class: 'omr-row' }, num, bubs, res);
+    omrRows[n] = { row, bubs, res };
+    body.append(row);
+  });
+  body.append(h('div', { class: 'omr-sec' }, 'Ⅱ. 인터랙티브 (41~50)'));
+  IX.forEach(q => {
+    const n = q.n;
+    const st = h('span', { class: 'ixst' }, '미응답');
+    st.addEventListener('click', () => jump(n));
+    const num = h('span', { class: 'omr-n' }, String(n)); num.addEventListener('click', () => jump(n));
+    const res = h('span', { class: 'res' });
+    const row = h('div', { class: 'omr-row' }, num, st, h('span', { style: 'font-size:12px;color:var(--muted);margin-left:6px' }, q.kind), res);
+    omrRows[n] = { row, st, res };
+    body.append(row);
+  });
+}
+function syncIX(n) {
+  const r = omrRows[n]; if (!r) return;
+  const s = ixW[n].status();
+  r.st.className = 'ixst' + (s === 2 ? ' done' : s === 1 ? ' part' : '');
+  r.st.textContent = s === 2 ? '응답 완료' : s === 1 ? '작성 중' : '미응답';
+}
+function jump(n) { const el = $('#q' + n); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (window.innerWidth < 900) toggleOMR(false); } }
+function toggleOMR(on) { const o = $('#omr'); const want = on == null ? !o.classList.contains('open') : on; o.classList.toggle('open', want); $('#scrim').classList.toggle('on', want && window.innerWidth < 1400); }
+function answeredCount() { return Object.keys(S.mc).length + IX.filter(q => ixW[q.n].status() === 2).length; }
+function updateProgress() { $('#progress').textContent = `응답 ${answeredCount()} / 50`; }
+
+/* ---------- 타이머 ---------- */
+let tick = null;
+function fmt(s) { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function paintTimer() { $('#timerText').textContent = fmt(S.timer.left); $('#timer').classList.toggle('low', S.timer.left <= 600); $('#timerBtn').textContent = S.graded ? '종료' : (S.timer.running ? '일시정지' : (S.timer.left < TOTAL_TIME ? '계속' : '시작')); $('#timerBtn').disabled = S.graded || S.timer.left <= 0; }
+function runTimer(on) {
+  S.timer.running = on; clearInterval(tick);
+  if (on) { let last = Date.now(); tick = setInterval(() => { const now = Date.now(); S.timer.left -= (now - last) / 1000; last = now; if (S.timer.left <= 0) { S.timer.left = 0; runTimer(false); modal(`<h3>시험 시간이 끝났습니다</h3><p>100분이 모두 지났습니다. 지금까지 표시한 답으로 채점할 수 있습니다.</p>`, [['계속 보기', null], ['채점하기', grade, true]]); } paintTimer(); save(); }, 1000); }
+  paintTimer(); save();
+}
+
+/* ---------- 모달 ---------- */
+function modal(html, actions) {
+  const m = $('#modal'), c = $('#modalC'); c.innerHTML = html;
+  const acts = h('div', { class: 'acts' });
+  (actions || [['닫기', null]]).forEach(([label, fn, primary]) => acts.append(h('button', { class: 'btn' + (primary ? ' primary' : ''), type: 'button', onclick: () => { m.classList.remove('on'); if (fn) fn(); } }, label)));
+  c.append(acts); m.classList.add('on');
+  const first = $('.btn.primary', c) || $('.btn', c); if (first) first.focus();
+}
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#modal').classList.remove('on'); toggleOMR(false); } });
+
+/* ---------- 채점 ---------- */
+function markSVG(ok) {
+  return ok
+    ? '<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="17" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>'
+    : '<svg viewBox="0 0 46 46"><path d="M8 38 L38 8" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
+}
+function computeScore() {
+  let p1 = 0, p2 = 0; const wrong = [], detail = {};
+  MC.forEach(q => { const ok = S.mc[q.n] === q.ans; detail[q.n] = ok; if (ok) p1 += q.pts; else wrong.push(q.n); });
+  IX.forEach(q => { const ok = ixW[q.n].status() === 2 && ixW[q.n].correct(); detail[q.n] = ok; if (ok) p2 += q.pts; else wrong.push(q.n); });
+  return { p1, p2, total: p1 + p2, wrong, detail };
+}
+function gradeLabel(t) { const cut = [90, 80, 70, 60, 50, 40, 30, 20]; for (let i = 0; i < cut.length; i++) if (t >= cut[i]) return i + 1; return 9; }
+function applyGrade(showModal) {
+  S.graded = true; runTimer(false);
+  document.body.classList.add('graded');
+  const res = computeScore();
+  MC.forEach(q => {
+    const { art, btns } = mcEls[q.n]; const ok = res.detail[q.n]; const mine = S.mc[q.n] || 0;
+    btns[q.ans - 1].classList.add('is-ans');
+    art.append(h('div', { class: 'mark', html: markSVG(ok) }));
+    const d = h('details', { class: 'fb ' + (ok ? 'ok' : 'bad') });
+    d.append(h('summary', { html: `<span class="${ok ? 'res-ok' : 'res-bad'}">${ok ? '정답' : '오답'}</span> · 정답 ${CIRC[q.ans - 1]} · 내 답 ${mine ? CIRC[mine - 1] : '없음'}` }));
+    d.append(h('div', { class: 'exp', html: q.exp }));
+    if (!ok) d.open = true;
+    art.append(d);
+    const r = omrRows[q.n]; r.row.classList.add(ok ? 'ok' : 'bad'); r.res.textContent = ok ? '○' : `✕ ${q.ans}`;
+  });
+  IX.forEach(q => {
+    const art = $('#q' + q.n); const ok = res.detail[q.n]; const w = ixW[q.n];
+    w.reveal();
+    art.append(h('div', { class: 'mark', html: markSVG(ok) }));
+    const d = h('details', { class: 'fb ' + (ok ? 'ok' : 'bad') });
+    d.append(h('summary', { html: `<span class="${ok ? 'res-ok' : 'res-bad'}">${ok ? '정답' : (w.status() === 2 ? '오답' : '오답(미완성)')}</span> · 정답과 해설` }));
+    d.append(h('div', { class: 'exp', html: (w.legend ? `<p style="margin:0 0 4px;color:var(--muted);font-size:13px">${w.legend}</p>` : '') + q.exp }));
+    if (!ok) d.open = true;
+    art.append(d);
+    const r = omrRows[q.n]; r.row.classList.add(ok ? 'ok' : 'bad'); r.res.textContent = ok ? '○' : '✕';
+  });
+  const g = gradeLabel(res.total);
+  const nm = (S.meta.name || '').trim();
+  const banner = $('#banner');
+  banner.innerHTML = '';
+  banner.append(h('b', null, `${res.total}점`), h('span', null, `${nm ? nm + ' · ' : ''}선택형 ${res.p1}/70 · 인터랙티브 ${res.p2}/30 · 참고 등급 ${g}등급`),
+    h('button', { class: 'btn small', type: 'button', onclick: () => $$('details.fb').forEach(d => d.open = true) }, '해설 모두 펼치기'),
+    h('button', { class: 'btn small', type: 'button', onclick: resetAll }, '다시 풀기'));
+  banner.classList.add('on');
+  $('#gradeBtn').textContent = '결과 보기';
+  paintTimer();
+  if (showModal) showResult(res, g);
+}
+function showResult(res, g) {
+  const correctN = Object.values(res.detail).filter(Boolean).length;
+  const wl = res.wrong.map(n => `<a href="#q${n}" data-j="${n}">${n}번</a>`).join('');
+  modal(`<h3>채점 결과</h3>
+    <div class="score-big">${res.total}<small> / 100점</small></div>
+    <table class="score-tbl"><tr><th>구분</th><th>맞힌 문항</th><th>점수</th></tr>
+    <tr><td>Ⅰ. 선택형</td><td>${MC.filter(q => res.detail[q.n]).length} / 40</td><td>${res.p1} / 70</td></tr>
+    <tr><td>Ⅱ. 인터랙티브</td><td>${IX.filter(q => res.detail[q.n]).length} / 10</td><td>${res.p2} / 30</td></tr>
+    <tr><th>합계</th><th>${correctN} / 50</th><th>${res.total} / 100</th></tr></table>
+    <p style="margin:10px 0 0;font-size:14px">참고 등급(원점수 10점 간격): <b>${g}등급</b></p>
+    ${res.wrong.length ? `<p style="margin:12px 0 0;font-size:14px">틀린 문항 (누르면 이동)</p><div class="wrong-list">${wl}</div>` : '<p>만점입니다! 모든 문항을 맞혔습니다.</p>'}`,
+    [['닫기', null, true]]);
+  $$('.wrong-list a', $('#modalC')).forEach(a => a.addEventListener('click', e => { e.preventDefault(); $('#modal').classList.remove('on'); jump(+a.dataset.j); }));
+}
+function grade() { save(); applyGrade(true); try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function resetAll() {
+  modal('<h3>처음부터 다시 풀까요?</h3><p>표시한 답과 채점 결과, 남은 시간이 모두 지워집니다.</p>', [['취소', null], ['다시 풀기', () => {
+    const theme = S.theme; S = blank(); S.theme = theme; try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} location.reload();
+  }, true]]);
+}
+
+/* ---------- 초기화 ---------- */
+function init() {
+  if (S.theme) document.documentElement.setAttribute('data-theme', S.theme);
+  const mcList = $('#mcList');
+  const PER = 4, pages = Math.ceil(MC.length / PER);
+  for (let p = 0; p < pages; p++) {
+    const cols = h('div', { class: 'cols' });
+    MC.slice(p * PER, p * PER + PER).forEach(q => cols.append(renderMC(q)));
+    mcList.append(h('div', { class: 'pg' },
+      h('div', { class: 'pg-h' }, h('span', null, '동물 영역'), h('span', null, `${p * PER + 1}~${Math.min(MC.length, p * PER + PER)}번`)),
+      cols,
+      h('div', { class: 'pg-f' }, `${p + 1} / ${pages + 1}`)));
+  }
+  const ixList = $('#ixList'); IX.forEach(q => ixList.append(renderIX(q)));
+  renderOMR();
+  MC.forEach(q => syncMC(q.n)); IX.forEach(q => syncIX(q.n));
+  updateProgress();
+  const nameIn = $('#nameIn'), idIn = $('#idIn');
+  nameIn.value = S.meta.name || ''; idIn.value = S.meta.id || '';
+  nameIn.addEventListener('input', () => { S.meta.name = nameIn.value; save(); });
+  idIn.addEventListener('input', () => { S.meta.id = idIn.value; save(); });
+  $('#omrBtn').addEventListener('click', () => toggleOMR());
+  $('#omrClose').addEventListener('click', () => toggleOMR(false));
+  $('#scrim').addEventListener('click', () => toggleOMR(false));
+  $('#timerBtn').addEventListener('click', () => runTimer(!S.timer.running));
+  $('#themeBtn').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    S.theme = cur === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', S.theme); save();
+  });
+  $('#gradeBtn').addEventListener('click', () => {
+    if (S.graded) { showResult(computeScore(), gradeLabel(computeScore().total)); return; }
+    const left = 50 - answeredCount();
+    modal(`<h3>채점할까요?</h3><p>${left > 0 ? `아직 <b>${left}문항</b>에 응답하지 않았습니다. 응답하지 않은 문항과 완성하지 않은 인터랙티브 문항은 오답 처리됩니다.<br>` : '모든 문항에 응답했습니다. '}채점한 뒤에는 답을 고칠 수 없습니다.</p>`, [['계속 풀기', null], ['채점하기', grade, true]]);
+  });
+  if (S.graded) applyGrade(false);
+  else { if (S.timer.running) runTimer(true); else paintTimer(); }
+}
+init();
+})();
+
+</script>
+</body>
+</html>
