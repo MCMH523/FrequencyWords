@@ -231,9 +231,9 @@ def fig_water_cycle():
     b.append(R(10, 8, 310, 30, fill="#f2f2f2", sw=1))
     b.append(T(165, 27.5, "기권", size=10.5, weight="bold"))
     b.append(R(10, 128, 130, 34, fill="#e9e9e9", sw=1))
-    b.append(T(75, 149, "육지(지권)", size=10))
+    b.append(T(75, 149, "육지", size=10))
     b.append(R(190, 128, 130, 34, fill="#dde8f2", sw=1))
-    b.append(T(255, 149, "해양(수권)", size=10))
+    b.append(T(255, 149, "해양", size=10))
     arrows = [(40, 126, 40, 40, "증발산", "71"), (106, 40, 106, 126, "강수", "107"),
               (222, 40, 222, 126, "강수", "398"), (288, 126, 288, 40, "증발", "434")]
     for x1, y1, x2, y2, l1, l2 in arrows:
