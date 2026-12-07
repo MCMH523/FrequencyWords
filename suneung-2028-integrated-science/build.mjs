@@ -28,10 +28,8 @@ const LAYOUT = [
 ];
 
 // <보기> 진위(정답 검증용)
-const TRUTH = {
-  4: 'ㄱㄷ', 6: 'ㄴㄷ', 7: 'ㄴ', 8: 'ㄱㄴㄷ', 9: 'ㄱㄴ', 10: 'ㄱ', 12: 'ㄴㄷ', 13: 'ㄱㄴㄷ', 15: 'ㄱㄷ', 16: 'ㄴ',
-  17: 'ㄱㄴㄷ', 18: 'ㄱㄷ', 19: 'ㄴㄷ', 20: 'ㄴ', 21: 'ㄱㄷ', 22: 'ㄴ', 23: 'ㄱㄷ', 24: 'ㄴ', 25: 'ㄱㄴ',
-};
+const TRUTH = { 4:'ㄱㄷ', 6:'ㄴㄷ', 7:'ㄱㄴ', 8:'ㄱㄴㄷ', 9:'ㄱㄴ', 10:'ㄱ', 12:'ㄴㄷ', 13:'ㄱㄴ', 15:'ㄷ', 16:'ㄴ',
+  17:'ㄴㄷ', 18:'ㄱㄷ', 19:'ㄴㄷ', 20:'ㄴ', 21:'ㄱㄷ', 22:'ㄴ', 23:'ㄱㄷ', 24:'ㄷ', 25:'ㄱㄴ' };
 
 const CIRC = ['①', '②', '③', '④', '⑤'];
 const byNo = new Map(questions.map((q) => [q.n, q]));
@@ -61,7 +59,18 @@ function verify() {
 }
 
 // 물결표(～)는 가운데 높이로 그려지는 글꼴로 바꾸고, 앞뒤에서 줄이 나뉘지 않게 한다.
-const tilde = (h) => h.replaceAll('～', '&#8288;<span class="td">～</span>&#8288;');
+// 로마 숫자(Ⅰ～Ⅳ)는 전각 글리프의 좌우 여백을 줄인다. 두 처리 모두 SVG 안의 글자는 건드리지 않는다.
+const tilde = (h) =>
+  h
+    .split(/(<svg[\s\S]*?<\/svg>)/)
+    .map((part) =>
+      part.startsWith('<svg')
+        ? part
+        : part
+            .replaceAll('～', '&#8288;<span class="td">～</span>&#8288;')
+            .replace(/[ⅠⅡⅢⅣ]/g, (m) => `<span class="rn">${m}</span>`)
+    )
+    .join('');
 
 /* ───────────── 문항 → HTML ───────────── */
 function renderQuestion(q) {
@@ -109,6 +118,8 @@ body {
 .sans { font-family: 'Noto Sans KR', sans-serif; }
 .v { font-family: 'Liberation Serif', 'Times New Roman', serif; font-style: italic; font-size: 1.07em; }
 .td { font-family: 'Noto Serif KR', serif; }
+.rn { font-family: 'Noto Serif KR', serif; margin: 0 -0.13em; }
+.tb + .bul { margin-top: 1.4mm; }
 .ul { text-decoration: underline; text-underline-offset: 2.5px; text-decoration-thickness: 0.6px; }
 sub, sup { font-size: 0.68em; line-height: 0; }
 p { margin: 0; }
@@ -205,10 +216,10 @@ body { font-size: 10.3pt; line-height: 1.6; }
 /* 대화 */
 .dlg { display: flex; justify-content: space-between; align-items: stretch; gap: 2.4mm; margin: 2mm 0 0.6mm; }
 .dlg-item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-.bubble { position: relative; width: 100%; flex: 1 0 auto; min-height: 17mm; border: 0.6pt solid #000; border-radius: 3mm; padding: 1.5mm 1.9mm 1.7mm; font-size: 9.3pt; line-height: 1.46; display: flex; align-items: center; word-break: break-all; text-align: left; }
+.bubble { position: relative; width: 100%; flex: 1 0 auto; min-height: 17mm; border: 0.6pt solid #000; border-radius: 3mm; padding: 1.5mm 1.9mm 1.7mm; font-size: 9.3pt; line-height: 1.46; display: flex; align-items: center; word-break: keep-all; text-align: left; }
 .bubble::after { content: ''; position: absolute; left: 50%; bottom: -1.45mm; width: 2.6mm; height: 2.6mm; background: #fff; border-right: 0.6pt solid #000; border-bottom: 0.6pt solid #000; transform: translateX(-50%) rotate(45deg); }
 .stu { margin-top: 2.6mm; flex: 0 0 auto; }
-.stu-name { font-size: 9.2pt; line-height: 1.3; }
+.stu-name { font-size: 9.2pt; line-height: 1.3; margin-top: 0.5mm; }
 .box + .dlg { margin-top: 2.6mm; }
 
 /* 확인 사항 */

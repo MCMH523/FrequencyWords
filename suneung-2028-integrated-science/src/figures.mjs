@@ -75,9 +75,9 @@ export function figGeoGraph() {
   const Y = (n) => y0 - (n / 900) * H;
   const data = [
     [5.41, 40], [5.2, 120], [5.0, 190], [4.85, 300], [4.6, 450], [4.47, 470], [4.43, 340], [4.3, 400],
-    [4.1, 470], [3.85, 490], [3.72, 400], [3.6, 380], [3.3, 430], [3.0, 450], [2.7, 470], [2.55, 480],
-    [2.5, 230], [2.44, 220], [2.3, 280], [2.1, 330], [2.03, 340], [1.99, 260], [1.9, 300], [1.6, 400],
-    [1.3, 480], [1.0, 580], [0.7, 640], [0.67, 650], [0.64, 540], [0.58, 560], [0.4, 680], [0.2, 780], [0, 850],
+    [4.1, 470], [3.85, 490], [3.72, 400], [3.6, 380], [3.3, 430], [3.0, 450], [2.75, 470], [2.63, 480],
+    [2.54, 228], [2.44, 222], [2.3, 280], [2.1, 330], [2.03, 340], [1.99, 260], [1.9, 300], [1.6, 400],
+    [1.3, 480], [1.0, 580], [0.82, 635], [0.77, 650], [0.68, 540], [0.6, 560], [0.4, 680], [0.2, 780], [0, 850],
   ];
   let s = '';
   // 축
@@ -94,7 +94,7 @@ export function figGeoGraph() {
   // 곡선
   s += poly(data.map(([a, n]) => [X(a), Y(n)]), { closed: false, sw: 1.5, join: 'round' });
   // 대멸종 표시
-  for (const [a, n] of [[4.45, 470], [3.79, 490], [2.52, 480], [2.01, 340], [0.66, 650]]) {
+  for (const [a, n] of [[4.45, 470], [3.79, 490], [2.63, 480], [2.01, 340], [0.77, 650]]) {
     const cx = X(a), cy = Y(n) - 7;
     s += poly([[cx - 4, cy - 7], [cx + 4, cy - 7], [cx, cy]], { fill: '#000', sw: 0 });
   }
@@ -108,10 +108,9 @@ export function figGeoGraph() {
   const span = (a, b, lab) => {
     const xa = X(a) + 2, xb = X(b) - 2, xm = (xa + xb) / 2;
     let o = '';
-    if (xb - xa > 46) {
-      o += arrow(xm - 9, yb, xa, yb, { sw: 0.8, hl: 5, hw: 4 });
-      o += arrow(xm + 9, yb, xb, yb, { sw: 0.8, hl: 5, hw: 4 });
-    }
+    const gap = xb - xa > 46 ? 9 : 6.5;
+    o += arrow(xm - gap, yb, xa, yb, { sw: 0.8, hl: xb - xa > 46 ? 5 : 4, hw: xb - xa > 46 ? 4 : 3.4 });
+    o += arrow(xm + gap, yb, xb, yb, { sw: 0.8, hl: xb - xa > 46 ? 5 : 4, hw: xb - xa > 46 ? 4 : 3.4 });
     o += t(xm, yb + 4.5, lab, { size: 12.5 });
     return o;
   };
@@ -137,7 +136,7 @@ export function figSpectrum() {
   let s = '';
   s += strip(6, '수소', [410, 434, 486, 656], true);
   s += strip(36, '헬륨', [447, 502, 588, 668], true);
-  s += strip(66, '별 S', [410, 434, 486, 517, 527, 620, 656], false);
+  s += strip(66, '별 S', [410, 434, 447, 486, 502, 540, 588, 620, 656, 668], false);
   const ya = 98;
   s += line(x0, ya, x0 + W, ya, { sw: 0.9 });
   for (const nm of [400, 450, 500, 550, 600, 650, 700]) {
@@ -180,31 +179,36 @@ export function figPeriodic() {
 /* ───────────── 9번: 핀치 부리 크기 분포 ───────────── */
 export function figFinch() {
   const ox = 52, oy = 132;
-  const g = (x, c, sg, a) => a * Math.exp(-((x - c) ** 2) / (2 * sg * sg));
-  const curve = (c, sg, a, xa, xb) => {
-    const pts = [];
-    for (let x = xa; x <= xb; x += 3) pts.push([ox + x, oy - g(x, c, sg, a)]);
-    return pts;
+  const before = (x) => 98 * Math.exp(-((x - 92) ** 2) / (2 * 40 * 40));
+  // 부리가 클수록 생존율이 높다(생존율은 항상 1보다 작다).
+  const survive = (x) => 0.9 / (1 + Math.exp(-(x - 125) / 22));
+  const pts = (f) => {
+    const o = [];
+    for (let x = 4; x <= 236; x += 3) o.push([ox + x, oy - f(x)]);
+    return o;
   };
   let s = '';
   s += arrow(ox, oy, ox + 262, oy, { sw: 1 });
   s += arrow(ox, oy, ox, 14, { sw: 1 });
-  s += poly(curve(92, 34, 98, 4, 232), { closed: false, sw: 1.5, join: 'round' });
-  s += poly(curve(142, 30, 52, 44, 244), { closed: false, sw: 1.5, dash: '5 3', join: 'round' });
-  s += t(ox + 62, 30, '가뭄 전', { size: 11 });
-  s += t(ox + 196, 82, '가뭄 후', { size: 11 });
+  s += poly(pts(before), { closed: false, sw: 1.5, join: 'round' });
+  s += poly(pts((x) => before(x) * survive(x)), { closed: false, sw: 1.5, dash: '5 3', join: 'round' });
+  // 범례
+  s += line(ox + 150, 26, ox + 174, 26, { sw: 1.5 });
+  s += t(ox + 180, 30, '가뭄 전', { size: 10.5, anchor: 'start' });
+  s += line(ox + 150, 44, ox + 174, 44, { sw: 1.5, dash: '5 3' });
+  s += t(ox + 180, 48, '가뭄에서 살아남은 개체', { size: 10.5, anchor: 'start' });
   s += t(ox - 8, 26, '개체 수', { size: 11, anchor: 'end' });
   s += t(ox + 10, oy + 15, '작다', { size: 10, anchor: 'start' });
   s += t(ox + 250, oy + 15, '크다', { size: 10, anchor: 'end' });
   s += t(ox + 130, oy + 30, '부리 크기', { size: 11 });
-  return svg(330, 168, s);
+  return svg(356, 168, s);
 }
 
 /* ───────────── 10번: 판 경계 단면 ───────────── */
 export function figPlate() {
   let s = '';
   // 바닷물
-  s += path('M6,44 L256,44 L240,85 Q230,81 220,80 L98,72 L90,62 L82,72 L6,80 Z', { fill: '#f3f3f3', sw: 0 });
+  s += path('M6,44 L256,44 L240,85 Q230,81 220,80 L98,72 L90,62 L82,72 L6,80 Z', { fill: '#fff', sw: 0 });
   s += line(6, 44, 256, 44, { sw: 0.8 });
   // 왼쪽 해양판
   s += path('M6,80 L82,72 L82,96 L6,102 Z', { fill: G1, sw: 1 });
@@ -213,7 +217,7 @@ export function figPlate() {
   // 해령에서 상승하는 마그마
   s += path('M82,96 L82,72 L90,62 L98,72 L98,96 Z', { fill: G3, sw: 0.8 });
   // 대륙판
-  s += path('M240,85 L256,44 L268,36 L292,36 L302,13 L312,36 L372,36 L372,104 L266,104 L262,100 Q251,88 240,85 Z', { fill: '#ececec', sw: 1 });
+  s += path('M240,85 L256,44 L268,36 L292,36 L302,13 L312,36 L372,36 L372,104 L266,104 L262,100 Q251,88 240,85 Z', { fill: '#eeeeee', sw: 1 });
   // 화산과 마그마
   s += line(302, 36, 302, 128, { sw: 1.1, dash: '3 2' });
   s += path('M302,13 l-5,-7 M302,13 l0,-9 M302,13 l5,-7', { sw: 0.8 });
@@ -234,6 +238,8 @@ export function figPlate() {
   s += t(338, 74, '대륙판', { size: 10.5 });
   s += t(176, 138, '맨틀', { size: 10.5 });
   s += t(28, 38, '해수면', { size: 9.5 });
+  s += line(303, 120, 322, 126, { sw: 0.6 });
+  s += t(326, 130, '마그마', { size: 9.5, anchor: 'start' });
   return svg(378, 170, s);
 }
 
@@ -321,7 +327,7 @@ export function figStars() {
   const b = { cx: 258, cy: 68 };
   const fb = ['#f6f6f6', '#e6e6e6', '#d2d2d2', '#b8b8b8', '#989898', '#666'];
   [60, 50, 40, 30, 20, 10].forEach((r, i) => { s += circle(b.cx, b.cy, r, { fill: fb[i], sw: 0.9 }); });
-  const lb = [[55, -52, '수소', 12], [45, -30, '헬륨', 34], [35, -10, '탄소', 56], [25, 12, '산소', 78], [15, 34, '규소', 100], [4, 60, '철', 122]];
+  const lb = [[55, -52, '수소', 12], [45, -32, '헬륨', 34], [35, -20, '탄소', 56], [25, -4, '산소', 78], [15, 10, '규소', 100], [4, 96, '철', 122]];
   for (const [r, deg, lab, ly] of lb) {
     const [px, py] = pol(b.cx, b.cy, r, deg);
     s += line(px, py, 334, ly, { sw: 0.6 });
@@ -433,7 +439,7 @@ export function figSunFlow() {
   s += arrow(68, 76, 126, 76);
   s += t(97, 70, '물의 증발', { size: 10 });
   s += t(97, 90, '(나)', { size: 10.5 });
-  s += box(126, 60, 84, 32, ['높은 곳의 물의', '위치 에너지'], { size: 10.5, lh: 13 });
+  s += box(126, 60, 84, 32, ['높은 곳에 있는', '물의 ㉠'], { size: 10.5, lh: 13 });
   s += arrow(210, 76, 314, 76);
   s += t(262, 70, '수력 발전', { size: 10 });
   s += box(314, 64, 60, 24, ['전기 에너지'], { size: 10.5 });
@@ -454,7 +460,7 @@ export function figBeaker() {
   // 구리줄(나선)
   s += path('M45,2 L45,46 q-9,3 0,7 q9,3 0,7 q-9,3 0,7 q9,3 0,7 q-9,3 0,7 q9,3 0,7 l0,6', { sw: 1.6 });
   s += line(48, 24, 98, 24, { sw: 0.6 });
-  s += t(101, 28, '구리줄', { size: 10.5, anchor: 'start' });
+  s += t(101, 28, '구리 선', { size: 10.5, anchor: 'start' });
   s += line(70, 84, 98, 84, { sw: 0.6 });
   s += t(101, 82, '질산 은', { size: 10.5, anchor: 'start' });
   s += t(101, 95, '수용액', { size: 10.5, anchor: 'start' });
@@ -469,7 +475,7 @@ export function figInduction() {
   s += rect(66, 34, 40, 22, { fill: '#fff', sw: 1 });
   s += t(46, 49.5, 'S', { size: 12.5 });
   s += t(86, 49.5, 'N', { size: 12.5 });
-  s += arrow(52, 22, 92, 22, { sw: 1.2 });
+  s += arrow(46, 22, 86, 22, { sw: 1.2, both: true });
   s += t(66, 71, '막대자석', { size: 10 });
   // 코일
   const cx0 = 158, n = 8, gap = 11;
@@ -489,16 +495,15 @@ export function figInduction() {
 /* ───────────── 20번: 생태계 평형 회복 과정 ───────────── */
 export function figPyramids() {
   const pw = 40, th = 13, baseY = 46;
-  const widths = [40, 26, 13];
-  const pyr = (x, mid) => {
+  const eq = [40, 26, 13]; // 평형 상태의 생산자, 1차 소비자, 2차 소비자
+  const pyr = (x, ws) => {
     let o = '';
     const cx = x + pw / 2;
-    const ws = [widths[0], mid, widths[2]];
     ws.forEach((w, i) => {
       const y = baseY - (i + 1) * th;
-      const changed = i === 1 && w !== widths[1];
-      if (changed) o += rect(cx - widths[1] / 2, y, widths[1], th, { sw: 0.6, dash: '2 2' });
+      const changed = w !== eq[i];
       o += rect(cx - w / 2, y, w, th, { fill: changed ? G2 : '#f2f2f2', sw: 0.9 });
+      if (changed) o += rect(cx - eq[i] / 2, y, eq[i], th, { sw: 0.6, dash: '2 2' });
     });
     return o;
   };
@@ -506,18 +511,18 @@ export function figPyramids() {
   const x0 = 60, step = 55.4;
   const xs = [0, 1, 2, 3, 4, 5].map((i) => x0 + i * step);
   let s = '';
-  s += pyr(xs[0], widths[1]);
-  s += pyr(xs[1], 36);
+  s += pyr(xs[0], eq);
+  s += pyr(xs[1], [40, 36, 13]);
   s += blank(xs[2], '(가)');
-  s += pyr(xs[3], 17);
+  s += pyr(xs[3], [30, 21, 19]);
   s += blank(xs[4], '(나)');
-  s += pyr(xs[5], widths[1]);
+  s += pyr(xs[5], eq);
   for (let i = 0; i < 5; i++) s += arrow(xs[i] + pw + 2.5, baseY - 19.5, xs[i + 1] - 2.5, baseY - 19.5, { sw: 0.9, hl: 5, hw: 4 });
   // 영양 단계 이름(첫 피라미드)
   const cx = xs[0] + pw / 2;
   ['생산자', '1차 소비자', '2차 소비자'].forEach((nm, i) => {
     const y = baseY - (i + 0.5) * th;
-    s += line(cx - widths[i] / 2, y, 52, y, { sw: 0.5 });
+    s += line(cx - eq[i] / 2, y, 52, y, { sw: 0.5 });
     s += t(50, y + 3.5, nm, { size: 9.5, anchor: 'end' });
   });
   const caps = [['평형 상태'], ['1차 소비자', '증가'], [], ['1차 소비자', '감소'], [], ['평형 회복']];
