@@ -1,0 +1,14 @@
+{
+  "name": "suneung-2028-integrated-science-mock",
+  "private": true,
+  "type": "module",
+  "description": "2028학년도 수능 대비 통합과학 모의고사 문제지 조판 스크립트",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource/nanum-myeongjo": "^5.2.7",
+    "@fontsource/noto-sans-kr": "^5.2.9",
+    "@fontsource/noto-serif-kr": "^5.2.9"
+  }
+}
